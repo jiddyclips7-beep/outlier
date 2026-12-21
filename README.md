@@ -5,10 +5,10 @@ Say what nobody else would. A daily word game: seven prompts a day, and the rare
 **Play:** https://jiddyclips7-beep.github.io/outlier/
 
 ## Modes
-- **Daily flight**: seven prompts, the same set for every player, changing at local midnight.
+- **Daily flight**: seven prompts, the same set for every player, changing at local midnight. Quitting partway keeps your progress; a prompt you saw but left counts as out of time.
 - **Unlimited**: random prompts, never runs out.
 - **Archive**: replay past days.
-- **Themed packs**: Food & drink, Creatures, Space & science, Word play, Around the world, Arts & games, Everyday things, Pop culture, Planet Earth, Out and about.
+- **Themed packs**: Food & drink, Creatures, Space & science, Word play, Around the world, Arts & games, Everyday things, Pop culture, Planet Earth, Out and about, Kitchen & table, Music & screen, Wild science.
 - **Supernova**: pass-and-play party game for one device.
 
 ## Scoring
@@ -21,3 +21,5 @@ Add `#daily`, `#unlimited`, `#packs`, `#supernova`, `#archive` or `#pack-food` (
 
 ## Notes
 Everything is in `index.html`; no build step. Rarity comes from built-in answer lists ordered from most to least common, so it is an estimate, not live player data. Scores are kept in each player's browser.
+
+91 prompts and about 10,000 answers.
