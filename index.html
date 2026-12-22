@@ -1136,7 +1136,7 @@ function vHangar(){
 // Fill in key and project from the Firebase console (Project settings) to switch accounts on. Both are
 // public identifiers, not secrets: firestore.rules is what keeps each player's save private.
 // Accounts only run on your own site. Inside claude.ai the page cannot reach Firebase, so login stays hidden.
-const CLOUD={key:'',project:'',site:'https://jiddyclips7-beep.github.io/outlier/'};
+const CLOUD={key:'AIzaSyA8qTafcb-5qtlenpzY9hFlupmLFx7Hqt0',project:'outlier-9c220',site:'https://jiddyclips7-beep.github.io/outlier/'};
 const canCloud=()=>!!(CLOUD.key&&CLOUD.project)&&!window.claude;
 const acct=()=>LS.get('acct',null);
 const LOCAL_ONLY=/^outlier\.(acct|dev|sound|relaxed|seen|urecent|prog\..*)$/;

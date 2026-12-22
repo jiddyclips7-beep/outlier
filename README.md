@@ -26,13 +26,10 @@ Everything is in `index.html`; no build step. Rarity comes from built-in answer 
 
 176 prompts and about 15,000 answers.
 
-## Email login (optional)
+## Email login
 
-Login is built in but switched off until it has a Firebase project.
+Players can make an account to keep their progress on every device. It uses the Firebase project `outlier-9c220` (Authentication with Email/Password, plus Firestore).
 
-1. At https://console.firebase.google.com create a project (the free Spark plan is enough).
-2. **Authentication > Get started > Email/Password**: enable it.
-3. **Firestore Database > Create database** in production mode. In its **Rules** tab, paste `firestore.rules` from this repo and publish.
-4. **Project settings > Your apps > Web**: register an app, then copy `apiKey` and `projectId` into `CLOUD` in `index.html`.
-
-Both values are public identifiers, not secrets. `firestore.rules` is what keeps each player's save private.
+- The project's `apiKey` and `projectId` are in `CLOUD` in `index.html`. Both are public identifiers, not secrets.
+- `firestore.rules` is what keeps each player's save private. If you change it, paste it into Firestore's **Rules** tab and publish.
+- Login shows on the GitHub Pages site only. The claude.ai copy can't reach Firebase.
