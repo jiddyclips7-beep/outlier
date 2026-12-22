@@ -1,6 +1,6 @@
 # Outlier
 
-Say what nobody else would. A daily word game: seven prompts a day, and the rarer your answer, the farther your probe flies.
+Say what nobody else would. A daily word game: seven prompts a day, and the rarer your answer, the higher your rocket flies.
 
 **Play:** https://playoutlier.github.io/outlier/
 
@@ -11,6 +11,7 @@ Say what nobody else would. A daily word game: seven prompts a day, and the rare
 - **Themed packs**: Food & drink, Creatures, Space & science, Word play, Around the world, Arts & games, Everyday things, Pop culture, Planet Earth, Out and about, Kitchen & table, Music & screen, Wild science, Game day, Sweet tooth & sips, Storyland, Home & hobbies, Tech & numbers, Jet set, Body works, Down on the farm, Style file, Stage & song, Party time.
 - **Supernova**: pass-and-play party game for one device.
 - **Gem vault**: collect the One in an Outlier gem hidden in every prompt.
+- **Leaderboard**: everyone with an account, ranked by today's flight, all-time AU and gems.
 - **Hangar**: spend stardust earned by playing on probes, trails, rockets, skies and planet sets.
 
 ## Scoring
@@ -19,7 +20,7 @@ Common 10 AU · Uncommon 30 · Rare 60 · **One in an Outlier** 100 (one hand-pi
 Each prompt gives 15 seconds (turn on relaxed mode to remove the clock). Typos, swapped letters and sound-alike spellings are autocorrected and the game shows what your answer counted as.
 
 ## Links
-Add `#daily`, `#unlimited`, `#packs`, `#supernova`, `#gems`, `#hangar`, `#account`, `#archive` or `#pack-food` (etc.) to the link to open a mode directly.
+Add `#daily`, `#unlimited`, `#packs`, `#supernova`, `#gems`, `#hangar`, `#account`, `#leaderboard`, `#archive` or `#pack-food` (etc.) to the link to open a mode directly.
 
 ## Notes
 Everything is in `index.html`; no build step. Rarity comes from built-in answer lists ordered from most to least common, so it is an estimate, not live player data. Scores are kept in each player's browser.
@@ -31,5 +32,6 @@ Everything is in `index.html`; no build step. Rarity comes from built-in answer 
 Players can make an account to keep their progress on every device. It uses the Firebase project `outlier-9c220` (Authentication with Email/Password, plus Firestore).
 
 - The project's `apiKey` and `projectId` are in `CLOUD` in `index.html`. Both are public identifiers, not secrets.
-- `firestore.rules` is what keeps each player's save private. If you change it, paste it into Firestore's **Rules** tab and publish.
+- The leaderboard is a public list (`board`) holding a pilot name, scores and rocket, never an email. Scores are worked out in the player's browser: the rules refuse impossible ones, but can't prove that a possible one was really played.
+- `firestore.rules` is what keeps each player's save private and lets players change only their own leaderboard line. If you change it, paste it into Firestore's **Rules** tab and publish.
 - Login shows on the GitHub Pages site only. The claude.ai copy can't reach Firebase.
