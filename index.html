@@ -427,6 +427,17 @@ pre{font:500 18px/1.45 "Px",ui-monospace,monospace}
  .lb li{grid-template-columns:2.6em 17px minmax(0,1fr) auto;gap:10px;padding:8px 10px 8px 4px;font-size:17px}.lb b{font-size:12px}.lb .n{font-size:11px}.tabs{gap:10px}.tabs button{padding:10px 12px}}
 .reveal{padding-top:clamp(10px,6vh,60px);padding-bottom:40px}
 @media(min-width:721px) and (max-width:1100px){header{flex-wrap:wrap;justify-content:flex-end}header h1{margin-right:auto}header nav{order:9;width:100%;justify-content:center}}
+/* ---------- challenges and answer requests ---------- */
+.vs{margin:30px 0 8px;max-width:820px}.vs h3{font-size:18px;margin:0 0 14px;color:var(--gold);line-height:1.4}
+.vs table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:18px;table-layout:fixed}
+.vs th,.vs td{text-align:left;padding:8px 12px;font-weight:400;overflow-wrap:anywhere;vertical-align:middle;line-height:1.2}
+.vs thead th{padding-block:0 4px;color:var(--dim)}.vs thead b{color:var(--ink);font-family:var(--disp);font-weight:400;font-size:14px;margin-left:6px}
+.vs tbody th{color:var(--dim);background:#12173a}.vs td{background:#12173a}.vs td.win{background:#4a3210}
+.vs em{font-style:normal;font-family:var(--disp);font-size:12px;margin-left:8px;white-space:nowrap}
+#vsurl{flex:1 1 100%;min-width:0;padding:10px 12px;background:#070918;color:#fff;border:4px solid #6573cf;font:inherit}
+.asks{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;margin-top:26px;font-size:17px}.asks .ghost{font-size:17px;max-width:100%;overflow-wrap:anywhere}.asks p{margin:4px 0;flex:1 1 100%;color:var(--dim);overflow-wrap:anywhere}
+#rv h3{font-size:14px;margin:26px 0 6px;line-height:1.5}#rv p{margin:0}.rq{display:inline-block;background:#12173a;padding:3px 10px;margin:4px 4px 4px 0;font-size:18px;overflow-wrap:anywhere}.rq b{color:var(--gold)}.rq.on{opacity:.45;text-decoration:line-through}#rt{width:100%;height:160px;margin-top:14px}
+@media(max-width:720px){.vs table{font-size:16px}.vs th,.vs td{padding:7px 8px}.vs em{display:block;margin:4px 0 0;font-size:11px}.vs thead b{display:block;margin:2px 0 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;}}
 </style>
 </head>
@@ -913,7 +924,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const promptAt=k=>PROMPTS[S.ids[k]];
 const cur=()=>promptAt(S.i);
 const scaled=sc=>S.ids&&S.ids.length?Math.round(sc*7/S.ids.length):sc;
-const runLabel=()=>S.mode==="unlimited"?"Unlimited":S.mode==="pack"?"Themed pack · "+esc(S.packName||""):`Flight #${dayNo(S.day)} · ${fmtDay(S.day)}`;
+const runLabel=()=>S.mode==="vs"?"Challenge from "+esc(S.vs.name):S.mode==="unlimited"?"Unlimited":S.mode==="pack"?"Themed pack · "+esc(S.packName||""):`Flight #${dayNo(S.day)} · ${fmtDay(S.day)}`;
 const total=()=>(S.answers||[]).reduce((a,x)=>a+x.pts,0);
 const saveProg=()=>{if(S.screen==='play'&&(S.mode==='daily'||S.mode==='archive'))LS.set('prog.'+S.day,{answers:S.answers,seen:S.i,at:S.at})};
 const say=t=>{const r=document.getElementById('sr');r.textContent='';setTimeout(()=>{r.textContent=t},60)};
@@ -952,7 +963,7 @@ function submit(text){
   const now=Date.now();if(submit.last&&submit.last.t>now-600&&submit.last.v===text&&submit.last.i===S.i)return;submit.last={t:now,v:text,i:S.i};
   const p=cur();const i=match(p,text);
   if(i<0){
-    S.misses++;
+    S.misses++;const tr=text.trim().slice(0,60);if(norm(tr).length>1&&!(S.tried=S.tried||[]).some(x=>norm(x)===norm(tr)))S.tried.push(tr);
     if(S.misses>=3)return lock({text:text.trim(),rank:-1,pts:0,pct:0});
     S.msg=`“${text.trim()}” isn't on our star chart. ${3-S.misses} ${3-S.misses===1?'try':'tries'} left.`;
     render(true);say(S.msg);return;
@@ -1095,7 +1106,7 @@ document.getElementById('fx').addEventListener('keydown',e=>{if(e.key==='Tab')e.
 function hideFx(){clearTimeout(fxT);cancelAnimationFrame(fxRaf);const fx=document.getElementById('fx');fx.className='fx';fx.innerHTML='';document.getElementById('nextBtn')?.focus({preventScroll:true})}
 document.getElementById('fx').addEventListener('click',hideFx);
 function next(){
-  S.i++;S.reveal=null;S.deadline=dl();S.warned=0;S.wait=0;
+  S.i++;S.reveal=null;S.tried=null;S.asked=null;S.deadline=dl();S.warned=0;S.wait=0;
   if(S.i>=S.ids.length)finish();else render();
 }
 function finish(){
@@ -1239,7 +1250,7 @@ function vHangar(){
 const CLOUD={key:'AIzaSyA8qTafcb-5qtlenpzY9hFlupmLFx7Hqt0',project:'outlier-9c220',site:'https://playoutlier.github.io/outlier/'};
 const canCloud=()=>!!(CLOUD.key&&CLOUD.project)&&!window.claude;
 const acct=()=>LS.get('acct',null);
-const LOCAL_ONLY=/^outlier\.(acct|dev|sound|relaxed|seen|urecent|prog\..*)$/;
+const LOCAL_ONLY=/^outlier\.(acct|dev|sound|relaxed|seen|urecent|vs|asks|prog\..*)$/;
 let idTok=null,cloudT=0,cloudMsg='',cloudBusy=null;
 const ERR={EMAIL_EXISTS:'That email already has an account. Log in instead.',INVALID_LOGIN_CREDENTIALS:'That email and password don\'t match.',INVALID_PASSWORD:'That email and password don\'t match.',EMAIL_NOT_FOUND:'That email and password don\'t match.',INVALID_EMAIL:'That doesn\'t look like an email address.',MISSING_PASSWORD:'Type a password.',WEAK_PASSWORD:'Use a password with at least 6 characters.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes and try again.',USER_DISABLED:'This account has been turned off.',TOKEN_EXPIRED:'Please log in again.',USER_NOT_FOUND:'Please log in again.',INVALID_REFRESH_TOKEN:'Please log in again.',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'For safety, log out, log in again, then delete.',OPERATION_NOT_ALLOWED:'Email login is not switched on in Firebase yet.'};
 async function hit(url,body,opt={}){
@@ -1281,6 +1292,7 @@ async function syncNow(){
     // read again: something may have been earned while the save was travelling
     const f=mergeSave(readSave(),m);for(const k in f)LS.set(k,f[k]);
     lookC=null;cloudMsg='Saved to your account.';
+    await sendAsks(uid,h).catch(()=>{});
     await putBoard(uid,h).catch(()=>{}); // a leaderboard problem never blocks saving
   })().catch(e=>{cloudMsg=e.message;if(['TOKEN_EXPIRED','USER_NOT_FOUND','INVALID_REFRESH_TOKEN','USER_DISABLED'].includes(e.code)){idTok=null;try{localStorage.removeItem('outlier.acct')}catch{}}throw e}).finally(()=>{cloudBusy=null;chrome()});
 }
@@ -1397,6 +1409,94 @@ function boardAct(a){
   S.edit=S.edit?0:1;S.amsg='';render();if(S.edit)document.getElementById('pn').select();
 }
 function saveName(f){const n=f.querySelector('input').value.trim().replace(/\s+/g,' '),bad=nameBad(n);if(bad){f.querySelector('.msg').textContent=bad;return}setPilot({name:n});say('Name saved.')}
+// ---------- friend challenges: the whole challenge travels in the link, so no account or server is needed ----------
+// #vs-<base64url of {n:name, d:day | q:question ids, a:[answer or ""]}>. Scores are worked out again from the
+// answers when the link is opened, and answers must be on our chart, so a link can't carry made-up text or points.
+const b64e=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+const MISSED=()=>({text:'',rank:-1,pts:0,pct:0});
+function vsLink(){
+  const day=(S.mode==='daily'||S.mode==='archive')&&dailySet(S.day).join()===S.ids.join();
+  const n=acct()||obj(LS.get('pilot')).name?pilotName():'';
+  return CLOUD.site+'#vs-'+b64e(JSON.stringify({n,...(day?{d:S.day}:{q:S.ids}),a:S.answers.map(a=>a.rank<0?'':a.text)}));
+}
+function readVs(code){
+  try{
+    const j=JSON.parse(b64d(code)),day=typeof j.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(j.d)&&dayNum(j.d)>=EPOCH&&keyOf(new Date(j.d+'T12:00'))===j.d?j.d:null;
+    const ids=day?dailySet(day):j.q;
+    if(!Array.isArray(ids)||ids.length!==DAY_SIZE||new Set(ids).size!==ids.length||!ids.every(i=>Number.isInteger(i)&&PROMPTS[i])||!Array.isArray(j.a)||j.a.length!==ids.length)return null;
+    const answers=j.a.map((t,k)=>{const p=PROMPTS[ids[k]],m=typeof t==='string'&&t?indexFor(p).get(norm(t)):-1;return m>=0?{text:p.ans[m][0],rank:m,pts:pointsOf(p,m),pct:pctOf(p,m)}:MISSED()});
+    return {code,day,ids:ids.slice(),answers,name:typeof j.n==='string'&&j.n&&!nameBad(j.n)?j.n:'your friend',score:answers.reduce((a,x)=>a+x.pts,0)};
+  }catch{return null}
+}
+// a challenge on a daily flight is that daily flight, so it's remembered next to it
+const vsNow=()=>{if(S.vs)return S.vs;const v=(S.mode==='daily'||S.mode==='archive')&&LS.get('vs',null);return v&&v.day===S.day?readVs(v.code):null};
+function openVs(code){const vs=readVs(code);S={screen:'challenge',code,vs};if(vs?.day&&LS.get('day.'+vs.day))return startVs();render()}
+function startVs(){
+  const vs=S.vs;
+  if(vs.day){LS.set('vs',{day:vs.day,code:vs.code});return startRun(vs.day===today()?'daily':'archive',vs.day)}
+  const wait=!relaxed()&&!LS.get('seen',false);
+  S={screen:'play',mode:'vs',vs,code:vs.code,ids:vs.ids.slice(),i:0,answers:[],misses:0,reveal:null,wait,deadline:wait?null:dl()};render();
+}
+function vChallenge(){
+  const v=S.vs,cup=`<div class="ap" aria-hidden="true">${img('cup',168)}</div>`,wrap=(h,p,b)=>`<section class="card nova"><div>${cup}</div><div><h2 class="ttl">${h}</h2>${p}<div class="row" style="margin-top:22px">${b}</div></div></section>`;
+  if(!v)return wrap('That link is broken','<p style="font-size:19px">Part of it may be missing. Ask your friend to send it again.</p>','<button class="go xl" data-go="daily">Play today\'s flight</button>');
+  if(v.day&&dayNum(v.day)>dayNum(today()))return wrap('You\'re early','<p style="font-size:19px">That flight hasn\'t opened where you are yet. Open the link again tomorrow.</p>','<button class="go xl" data-go="daily">Play today\'s flight</button>');
+  return wrap(`${esc(cap(v.name))} challenged you`,`<p style="font-size:21px;margin:0">They scored <b class="t3">${v.score} AU</b>${v.day===today()?' on today\'s flight':v.day?` on flight #${dayNo(v.day)}`:''}. You get the same seven questions. Can you beat them?</p><p class="dim">Type one answer each time. The rarer it is, the more you score.</p>`,'<button class="go xl" data-act="vsgo">Accept the challenge</button><button class="ghost" data-go="how">How to play</button>');
+}
+function vsBoard(v){
+  const me=total(),d=me-v.score,cell=a=>a.rank<0?'<span class="dim">Missed</span><em>+0</em>':`<span>${esc(title(a.text))}</span><em class="t${rarityOf(a.pts)}">+${a.pts}</em>`;
+  return `<div class="vs"><h3>${d>0?`You beat ${esc(v.name)} by ${d} AU`:d<0?`${esc(cap(v.name))} won by ${-d} AU`:`You tied with ${esc(v.name)}`}</h3>
+    <table><thead><tr><th scope="col"><span class="sr-only">Question</span></th><th scope="col">You <b>${me}</b></th><th scope="col">${esc(cap(v.name))} <b>${v.score}</b></th></tr></thead><tbody>${S.ids.map((id,k)=>{const a=S.answers[k],b=v.answers[k];return `<tr><th scope="row">${esc(PROMPTS[id].q.replace(/^Name (an? |the )?/,''))}</th><td class="${a.pts>b.pts?'win':''}">${cell(a)}</td><td class="${b.pts>a.pts?'win':''}">${cell(b)}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+async function sendVs(b){
+  const url=vsLink(),text=`I scored ${total()} AU on Outlier. Can you beat me?`,old=b.textContent;
+  if(!finePointer()&&navigator.share&&!window.claude){try{await navigator.share({text,url});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text+' '+url);b.textContent='Link copied';say('Link copied. Paste it to a friend.');setTimeout(()=>{if(b.isConnected)b.textContent=old},2500)}
+  catch{const f=document.getElementById('vsurl');f.hidden=false;f.value=url;f.focus();f.select();say('Copy the link in the box.')}
+}
+// ---------- "this should count": rejected answers go to the game's owner to look at ----------
+// Kept in this browser until they can be sent, which needs an account. asks/{uid}_{question}_{0-3} in firestore.rules.
+const slotOf=a=>[...norm(a)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)%4;
+function askFor(k){
+  const a=S.tried?.[k];if(!a||S.asked?.[k])return;(S.asked=S.asked||{})[k]=1;
+  const n=S.ids[S.i],q=LS.get('asks',[]).filter(x=>x.n!==n||norm(x.a)!==norm(a));q.push({n,a});LS.set('asks',q.slice(-100));
+  const el=document.getElementById('asks');if(el)el.outerHTML=vAsks();document.getElementById('nextBtn')?.focus({preventScroll:true});say('Thanks. Saved for review.');cloudSoon();
+}
+const vAsks=()=>!canCloud()||!S.tried?.length?'':`<div class="asks" id="asks">${S.tried.map((t,k)=>S.asked?.[k]?`<p>Thanks, “${esc(t)}” is saved for review.${acct()?'':' Log in and it gets sent.'}</p>`:`<button class="ghost" data-ask="${k}">“${esc(t)}” should count</button>`).join('')}</div>`;
+async function sendAsks(uid,h){
+  for(const x of LS.get('asks',[]).slice(0,20)){
+    const s=slotOf(x.a);
+    await hit(fsUrl(`/asks/${uid}_${x.n}_${s}`),null,{method:'PATCH',headers:h,body:JSON.stringify({fields:{n:{integerValue:String(x.n)},s:{integerValue:String(s)},a:{stringValue:x.a},at:{integerValue:String(Date.now())}}})});
+    LS.set('asks',LS.get('asks',[]).filter(y=>y.n!==x.n||y.a!==x.a));
+  }
+}
+// #review: the owner's list. Only accounts with a document in owners/ (made by hand in the Firebase console) can read it.
+let asked=null;
+async function loadAsks(){
+  const put=t=>{const e=S.screen==='review'&&document.getElementById('rv');if(e)e.innerHTML=t};
+  try{
+    const h={Authorization:'Bearer '+await token(),'Content-Type':'application/json'};
+    const j=await hit(fsUrl(':runQuery'),{structuredQuery:{from:[{collectionId:'asks'}],limit:500}},{headers:h});
+    const by={};asked=j.filter(x=>x.document).map(x=>x.document);
+    asked.forEach(d=>{const n=+d.fields.n?.integerValue,a=String(d.fields.a?.stringValue||''),p=PROMPTS[n];if(!p||!a)return;const g=by[p.q]=by[p.q]||{},k=norm(a)||a;(g[k]=g[k]||{a,c:0,on:match(p,a)>=0}).c++});
+    const qs=Object.keys(by).sort();S.list=qs.map(q=>q+': '+Object.values(by[q]).sort((x,y)=>y.c-x.c).map(x=>x.a+(x.c>1?` (${x.c})`:'')).join(', ')).join('\n');
+    put(qs.length?`<div class="row"><button class="go" data-act="rcopy">Copy the list</button><button class="ghost" data-act="rclear">${S.sure?'Yes, clear it for good':'Clear the list'}</button></div>${qs.map(q=>`<h3>${esc(q)}</h3><p>${Object.values(by[q]).sort((x,y)=>y.c-x.c).map(x=>`<span class="rq${x.on?' on':''}">${esc(x.a)}${x.c>1?` <b>${x.c}</b>`:''}</span>`).join(' ')}</p>`).join('')}<textarea id="rt" readonly hidden aria-label="The list"></textarea>`:'<p>Nothing to check right now.</p>');
+  }catch(e){put(e.status===403?`<p>Only the game's owner can see this list.</p><p class="dim">Your player ID is <b style="overflow-wrap:anywhere">${esc(acct()?.uid||'')}</b></p>`:`<p>${esc(e.message)}</p>`)}
+}
+function vReview(){
+  const top='<h2 class="ttl">Answers to check</h2>';
+  if(!canCloud()||!acct())return `<section class="card board">${top}<p>Log in to see this page.</p>${canCloud()?'<button class="go" data-go="account">Log in</button>':''}</section>`;
+  setTimeout(loadAsks);return `<section class="card board">${top}<p class="dim">Answers the game turned down that players think should count.</p><div id="rv" aria-live="polite"><p class="dim">Loading…</p></div></section>`;
+}
+async function reviewAct(a,b){
+  if(a==='rcopy'){try{await navigator.clipboard.writeText(S.list);b.textContent='Copied'}catch{const t=document.getElementById('rt');t.hidden=false;t.value=S.list;t.select()}return}
+  if(!S.sure){S.sure=1;b.textContent='Yes, clear it for good';return}
+  b.disabled=true;b.textContent='Clearing…';
+  try{const h={Authorization:'Bearer '+await token()};for(let i=0;i<asked.length;i+=10)await Promise.all(asked.slice(i,i+10).map(d=>hit('https://firestore.googleapis.com/v1/'+d.name,null,{method:'DELETE',headers:h})))}catch(e){say(e.message)}
+  S.sure=0;render();
+}
 // the stardust and account buttons in the header
 function chrome(){
   const d=document.getElementById('dust'),n=dust();d.innerHTML=probePic(worn().probe,30)+`<b>${n}</b>`;d.setAttribute('aria-label',`Hangar, ${n} stardust`);
@@ -1489,6 +1589,7 @@ function vPlay(){
     ${a.rank<0?'':`<div class="dim">About ${a.pct<1?a.pct.toFixed(1):Math.round(a.pct)}% of players would say this · rank ${a.rank+1} of ${n}</div>`}
     ${a.newGem?`<div class="got">New gem for your vault</div>`:''}
     <div class="row stick"><button class="go xl" data-act="next" id="nextBtn">${S.i+1<S.ids.length?'Next prompt':'See my flight'}</button>${finePointer()?`<span class="kh">Press <kbd>Enter</kbd></span>`:''}</div>
+    ${vAsks()}
   </div></section>`;
 }
 const BLOCKS='▁▂▃▄▅▆▇█';
@@ -1496,11 +1597,11 @@ const finePointer=()=>{try{return matchMedia('(pointer: fine)').matches}catch{re
 function shareText(){
   const sc=total();
   const line=S.answers.map(a=>a.rank<0?'·':'▁▃▆█▂'[rarityOf(a.pts)]).join('');
-  const lab=S.mode==='unlimited'?'Unlimited':S.mode==='pack'?S.packName:'#'+dayNo(S.day);
+  const lab=S.mode==='vs'?'Challenge':S.mode==='unlimited'?'Unlimited':S.mode==='pack'?S.packName:'#'+dayNo(S.day);
   return `Outlier ${lab} · ${sc} AU · ${tierOf(scaled(sc))}\n${line}\nCan you find an Outlier?`;
 }
 function vResult(){
-  const sc=total(),t=tierOf(scaled(sc)),n=S.ids.length;
+  const sc=total(),t=tierOf(scaled(sc)),n=S.ids.length,vs=vsNow();
   const b=bestOf(S.answers),bk=b?rarityOf(b.pts):0,bq=b?S.answers.indexOf(b):-1;
   const best=b?`<div class="best t${bk}"><span>${planet(bk,64)}</span><div><div class="k t${bk}">Your best answer · ${RARITY[bk][0]}</div><div class="w">${esc(title(b.text))}</div><div class="dim small">${bq>=0&&S.ids[bq]!=null&&PROMPTS[S.ids[bq]]?esc(PROMPTS[S.ids[bq]].q)+' · ':''}+${b.pts} AU${b.pct?` · about ${b.pct<1?(+b.pct).toFixed(1):Math.round(b.pct)}% of players`:''}</div></div></div>`:'';
   const nf=S.mode==='daily'?(S.day===today()?nextFlight():`<div class="next"><span>A new daily flight is ready.</span><button class="go" data-act="daily">Launch it</button></div>`):'';
@@ -1513,8 +1614,8 @@ function vResult(){
     <h2>${t==='Launch pad'?'Still on the launch pad':t==='Outlier'?'You are the Outlier':`Reached ${/belt|cloud/.test(t)?'the ':''}${t.replace('The','the')}`}</h2>
     <div class="dim">${up?`${need} AU more gets you to ${/belt|cloud/.test(up[1])?'the ':''}${up[1].replace('The','the').replace('Low','low')}.`:'There is nowhere farther to go.'}</div>
     ${S.paid?`<button class="paid" data-go="hangar">${dustIcon}+${S.paid} stardust</button><br>`:''}${best}</div></div>
-    <div class="list">${list}</div>
-    <div class="share"><button class="go xl" data-act="copy" id="copyBtn">Copy result</button><pre id="share">${esc(shareText())}</pre></div>
+    ${vs?vsBoard(vs):`<div class="list">${list}</div>`}
+    <div class="share"><button class="go xl" data-act="vssend">${vs?"Send your score back":"Challenge a friend"}</button><button class="ghost" data-act="copy" id="copyBtn">Copy result</button><input type="text" id="vsurl" readonly hidden aria-label="Challenge link"><pre id="share">${esc(shareText())}</pre></div>
     <div class="row" style="margin-top:20px">${S.mode==='pack'?`<button class="ghost" data-pack="${esc(S.packId)}">Play again</button><button class="ghost" data-go="packs">All packs</button>`:S.mode==='unlimited'?'<button class="ghost" data-act="unlimited">Fly again</button><button class="ghost" data-go="packs">Packs</button>':'<button class="ghost" data-go="leaderboard">Leaderboard</button><button class="ghost" data-act="unlimited">Play unlimited</button><button class="ghost" data-go="archive">Archive</button>'}</div>
     ${nf}
   </section>`;
@@ -1602,12 +1703,12 @@ function vPacks(){
 function render(keepInput){
   const prev=keepInput?document.getElementById('ans')?.value:'';
   lookC=null;
-  const v={home:vHome,play:vPlay,result:vResult,archive:vArchive,how:vHow,packs:vPacks,party:vParty,gems:vGems,hangar:vHangar,account:vAccount,leaderboard:vBoard}[S.screen]();
+  const v={home:vHome,play:vPlay,result:vResult,archive:vArchive,how:vHow,packs:vPacks,party:vParty,gems:vGems,hangar:vHangar,account:vAccount,leaderboard:vBoard,challenge:vChallenge,review:vReview}[S.screen]();
   const fresh=!keepInput&&S.screen==="play"&&!S.reveal,ns=S.screen+(S.i||0);
-  const hu=S.packId?hueOf(S.packId):({party:18,gems:40,packs:262,archive:222,how:190,hangar:232,account:204,leaderboard:44}[S.screen]??204),rs=document.documentElement.style;rs.setProperty("--h",hu);rs.setProperty("--h2",hu<110?hu-46:hu+42);applyLook();chrome();
+  const hu=S.packId?hueOf(S.packId):({party:18,gems:40,packs:262,archive:222,how:190,hangar:232,account:204,leaderboard:44,challenge:276}[S.screen]??204),rs=document.documentElement.style;rs.setProperty("--h",hu);rs.setProperty("--h2",hu<110?hu-46:hu+42);applyLook();chrome();
   app.classList.toggle("enter",fresh&&ns!==render.key);if(fresh&&ns!==render.key)boost=1;render.key=S.reveal?"r":ns;
   app.innerHTML=v;
-  const navKey=S.screen==='play'||S.screen==='result'?(S.mode==='unlimited'?'unlimited':S.mode==='archive'?'archive':S.mode==='pack'?'packs':'daily'):S.screen;
+  const navKey=S.screen==='play'||S.screen==='result'?(S.mode==='unlimited'?'unlimited':S.mode==='archive'?'archive':S.mode==='pack'?'packs':S.mode==='vs'?'':'daily'):S.screen;
   document.querySelectorAll('#nav button').forEach(b=>b.dataset.go===navKey?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   const inp=document.getElementById('ans');
   if(inp){if(keepInput){inp.value=prev;inp.select();const f=document.getElementById('f');f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400)}inp.focus()}
@@ -1618,7 +1719,7 @@ function render(keepInput){
   render.last=S.screen;
   drawSky(true);
   if(S.screen==='play'&&!S.reveal)saveProg();
-  const h=S.screen==='play'||S.screen==='result'?(S.mode==='pack'?'pack-'+S.packId:S.mode==='archive'?'archive':S.mode):S.screen==='party'?'supernova':S.screen==='home'?'':S.screen;
+  const h=S.screen==='play'||S.screen==='result'?(S.mode==='pack'?'pack-'+S.packId:S.mode==='archive'?'archive':S.mode==='vs'?'vs-'+S.code:S.mode):S.screen==='challenge'?'vs-'+S.code:S.screen==='party'?'supernova':S.screen==='home'?'':S.screen;
   if(location.hash.slice(1)!==h)try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch{}
   window.claude?.hot?.snapshot?.(()=>S);
 }
@@ -1630,12 +1731,16 @@ document.addEventListener('click',e=>{
   if(b.dataset.tab){S.tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b));return showBoard()}
   if(b.dataset.go){const g=b.dataset.go;if(g==='daily')return startRun('daily',today());if(g==='unlimited')return startRun('unlimited');S={screen:g};if(g==='party')S.ph='setup';return render()}
   if(b.dataset.pick){const [c,i]=b.dataset.pick.split(':');S.pick=[c,i];S.got='';if(hasItem(c,i))wear(c,i);render();document.querySelector(`[data-pick="${b.dataset.pick}"]`)?.focus({preventScroll:true});return}
+  if(b.dataset.ask!=null)return askFor(+b.dataset.ask);
   if(b.dataset.pack)return startPack(b.dataset.pack);
   if(b.dataset.pdel!=null){S.names.splice(+b.dataset.pdel,1);return render()}
   if(b.id==='snd'){setSound(!soundOn);return}
   if(b.dataset.day)return startRun(b.dataset.day===today()?'daily':'archive',b.dataset.day);
   const a=b.dataset.act;
   if(a==='buy')buy();
+  else if(a==='vsgo')startVs();
+  else if(a==='vssend')sendVs(b);
+  else if(a==='rcopy'||a==='rclear')reviewAct(a,b);
   else if(/^(join|lbhide|lbedit)$/.test(a||''))boardAct(a);
   else if(/^(amode-|async$|aout$|adel$)/.test(a||''))acctAct(a);
   else if(a==='daily')startRun('daily',today());
@@ -1730,13 +1835,14 @@ function sizeSpace(){const P=innerWidth>720?4:3;sW=Math.ceil(innerWidth/P);sH=Ma
 addEventListener('resize',sizeSpace);sizeSpace();requestAnimationFrame(flySpace);
 
 // ---------- boot ----------
-// links: #daily #unlimited #archive #packs #gems #hangar #account #leaderboard #supernova #how #pack-<id>
+// links: #daily #unlimited #archive #packs #gems #hangar #account #leaderboard #supernova #how #pack-<id> #vs-<challenge> #review (owner only)
 function route(){
   const h=location.hash.slice(1);if(!h)return false;
   if(h==='daily'){startRun('daily',today());return true}
   if(h==='unlimited'){startRun('unlimited');return true}
   if(h==='supernova'){S={screen:'party',ph:'setup'};render();return true}
-  if(['archive','packs','how','home','gems','hangar','account','leaderboard'].includes(h)){S={screen:h};render();return true}
+  if(['archive','packs','how','home','gems','hangar','account','leaderboard','review'].includes(h)){S={screen:h};render();return true}
+  if(h.startsWith('vs-')){openVs(h.slice(3));return true}
   if(h.startsWith('pack-')&&PACKS.some(p=>p.id===h.slice(5))){startPack(h.slice(5));return true}
   return false;
 }

@@ -11,6 +11,7 @@ Say what nobody else would. A daily word game: seven prompts a day, and the rare
 - **Themed packs**: Food & drink, Creatures, Space & science, Word play, Around the world, Arts & games, Everyday things, Pop culture, Planet Earth, Out and about, Kitchen & table, Music & screen, Wild science, Game day, Sweet tooth & sips, Storyland, Home & hobbies, Tech & numbers, Jet set, Body works, Down on the farm, Style file, Stage & song, Party time, Movie night, Level up, All at sea, World eats, Around town, Odds & ends.
 - **Supernova**: pass-and-play party game for one device.
 - **Gem vault**: find any of the five One in an Outlier gems hidden in every prompt.
+- **Friend challenges**: finish any flight, tap *Challenge a friend* and send the link. They get the same seven questions, then both sets of answers side by side. The whole challenge is in the link, so nobody needs an account.
 - **Leaderboard**: everyone with an account, ranked by today's flight, all-time AU and gems.
 - **Hangar**: spend stardust earned by playing on probes, trails, rockets, skies and planet sets.
 
@@ -32,6 +33,7 @@ Everything is in `index.html`; no build step. Rarity comes from built-in answer 
 Players can make an account to keep their progress on every device. It uses the Firebase project `outlier-9c220` (Authentication with Email/Password, plus Firestore).
 
 - The project's `apiKey` and `projectId` are in `CLOUD` in `index.html`. Both are public identifiers, not secrets.
+- When the game turns down an answer, players can tap *should count*. Those go to a private list (`asks`) that only owners can read, at `#review`. To make someone an owner, add a document to the `owners` collection in the Firebase console with their User UID as its ID.
 - The leaderboard is a public list (`board`) holding a pilot name, scores and rocket, never an email. Scores are worked out in the player's browser: the rules refuse impossible ones, but can't prove that a possible one was really played.
 - `firestore.rules` is what keeps each player's save private and lets players change only their own leaderboard line. If you change it, paste it into Firestore's **Rules** tab and publish.
 - Login shows on the GitHub Pages site only. The claude.ai copy can't reach Firebase.

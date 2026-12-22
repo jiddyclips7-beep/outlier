@@ -31,5 +31,18 @@ service cloud.firestore {
       allow create, update: if mine() && good(request.resource.data);
       allow delete: if mine();
     }
+    // Answers players say should count: at most four per question from each player. Only owners can read or clear them.
+    // To make someone an owner, add a document in "owners" by hand, with their User UID as its ID.
+    match /asks/{id} {
+      function owner() { return request.auth != null && exists(/databases/$(database)/documents/owners/$(request.auth.uid)); }
+      function good(d) {
+        return d.keys().hasOnly(['n', 's', 'a', 'at']) && d.keys().hasAll(['n', 's', 'a', 'at'])
+          && d.n is int && d.n >= 0 && d.n < 1000 && d.s is int && d.s >= 0 && d.s < 4
+          && id == request.auth.uid + '_' + string(d.n) + '_' + string(d.s)
+          && d.a is string && d.a.size() > 0 && d.a.size() <= 60 && d.at is int;
+      }
+      allow read, delete: if owner();
+      allow create, update: if request.auth != null && good(request.resource.data);
+    }
   }
 }
