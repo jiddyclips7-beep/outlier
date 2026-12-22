@@ -22,4 +22,4 @@ Add `#daily`, `#unlimited`, `#packs`, `#supernova`, `#archive` or `#pack-food` (
 ## Notes
 Everything is in `index.html`; no build step. Rarity comes from built-in answer lists ordered from most to least common, so it is an estimate, not live player data. Scores are kept in each player's browser.
 
-126 prompts and about 12,000 answers.
+134 prompts and about 12,500 answers.
