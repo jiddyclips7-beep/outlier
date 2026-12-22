@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Outlier</title>
-<meta name="claude:search" content="Outlier is a daily word game: seven category prompts a day, and the rarer your answer, the better the planet you catch and the farther your space probe flies. Players type one answer per prompt and score distance in AU, with daily, unlimited and archive modes, themed packs that are each their own planet, a gem vault to fill, and a pass-and-play party mode called Supernova. Deep space look with a moving starfield and planets hanging on lines; similar to reverse trivia or Pointless-style answer games.">
+<meta name="claude:search" content="Outlier is a daily word game: seven category prompts a day, and the rarer your answer, the better the planet you catch and the farther your space probe flies. Players type one answer per prompt and score distance in AU, with daily, unlimited and archive modes, themed packs that are each their own planet, a gem vault to fill, a hangar where stardust earned by playing buys probes, trails, lines, skies and planet sets, and a pass-and-play party mode called Supernova. Deep space look with a moving starfield and planets hanging on lines; similar to reverse trivia or Pointless-style answer games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -239,6 +239,56 @@ pre{white-space:pre-wrap;margin:0;font:15px/1.55 ui-monospace,Menlo,monospace;co
  .fin{min-height:270px}.fin .dest{width:62%;right:-90px;top:-10px;opacity:.75}
  .list{grid-template-columns:minmax(0,1fr);gap:2px}.list div{grid-template-columns:54px minmax(0,1fr) auto;text-align:left;justify-items:start;align-items:center;padding:4px 0;gap:0 12px}.list div>svg,.list .no{grid-row:1/3;justify-self:center}.list .a{grid-column:2;grid-row:1}.list .dim{grid-column:2;grid-row:2}.list em{grid-column:3;grid-row:1/3}
 }
+/* hangar, account */
+#dust{display:flex;align-items:center;gap:5px;min-height:44px;padding:4px 16px 4px 8px;background:rgba(255,200,97,.16);color:var(--gold)}
+#dust:hover{background:rgba(255,200,97,.28)}#dust b{font-family:var(--disp);font-size:14px}
+#acct{min-height:44px;width:44px;padding:0;display:grid;place-items:center;background:rgba(150,170,255,.14)}#acct[hidden]{display:none}#acct.in{background:var(--gold);color:#2b1800}
+a{color:var(--sky)}
+.hh{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.bal{display:flex;align-items:center;gap:8px}.bal b{font-family:var(--disp);font-weight:800;font-size:38px;color:var(--gold);line-height:1}.bal svg{width:30px;height:30px}
+.bay{position:sticky;top:8px;z-index:5;margin:22px 0 30px;border-radius:30px;background:rgba(7,10,24,.9);box-shadow:0 16px 50px -10px #000,0 0 0 1.5px hsl(var(--h) 70% 70%/.4);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);align-items:center;padding:0 24px 14px;column-gap:20px}
+.bp{width:100%;max-height:120px}.bs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:122px}.hg{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:sway var(--s) ease-in-out infinite}
+.ba{grid-column:1/-1;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center}
+.bob{animation:pbob 1.8s ease-in-out infinite}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0 34px}
+.it{display:grid;justify-items:center;align-content:end;gap:2px;border-radius:24px;padding:12px 8px 14px;background:rgba(7,10,24,.5);text-align:center;line-height:1.3;transition:transform .15s}
+.it:hover{transform:translateY(-4px);background:rgba(7,10,24,.75)}
+.it>svg{max-width:100%;height:92px}.it b{font-size:16px}.it span.dim,.it .cost{font-weight:600;font-size:14.5px}
+.it .cost{color:var(--gold);display:flex;align-items:center;gap:4px}.it .cost svg{width:14px;height:14px}
+.it.on{box-shadow:0 0 0 2.5px var(--gold)}.it.on span.dim{color:var(--gold)}.it.sel:not(.on){box-shadow:0 0 0 2.5px var(--sky)}
+.lp{display:flex;flex-direction:column;align-items:center;height:92px}.lp .tether{height:44px;flex:none}
+.sp{width:86px;height:86px;margin:3px;border-radius:50%;box-shadow:0 0 0 2px #ffffff40}
+.pp{display:grid;grid-template-columns:48px 48px;height:92px;align-content:center}
+#af{display:grid;gap:6px;margin:14px 0 16px;max-width:440px}#af label{font-weight:600}
+#af input{font:inherit;font-size:18px;min-height:52px;padding:8px 18px;border-radius:18px;border:0;background:rgba(6,9,22,.75);color:var(--ink);box-shadow:0 0 0 1.5px #ffffff60;margin-bottom:8px;width:100%}
+#af .go{justify-self:start;margin-top:6px}#af .go:disabled{opacity:.7}
+.okm{color:#8ff0b8;font-weight:600;margin:12px 0 0}.ap svg{width:100%;height:auto;display:block}
+.paid{display:inline-flex;align-items:center;gap:8px;margin-top:14px;border-radius:999px;background:rgba(255,200,97,.18);color:var(--gold);font-weight:700;padding:6px 18px 6px 12px;min-height:44px}.paid:hover{background:rgba(255,200,97,.3)}
+.fly{position:absolute;left:0;bottom:-6px;width:190px;pointer-events:none;animation:cruise 17s linear infinite}
+@keyframes cruise{0%{transform:translate(-30vw,0) rotate(-4deg)}70%,100%{transform:translate(110vw,-130px) rotate(-7deg)}}
+/* lines */
+.tether{flex:none}
+.lp[data-line=rope] .tether,[data-line=rope] .tether,[data-line=rope] .fxl,[data-line=rope] .mob i{width:6px;border-radius:3px;background:repeating-linear-gradient(-35deg,#d9a566 0 4px,#8a5a2b 4px 6px)}
+.lp[data-line=candy] .tether,[data-line=candy] .tether,[data-line=candy] .fxl,[data-line=candy] .mob i{width:7px;border-radius:4px;background:repeating-linear-gradient(-40deg,#fff 0 5px,#f0324b 5px 10px)}
+.lp[data-line=chain] .tether,[data-line=chain] .tether,[data-line=chain] .fxl,[data-line=chain] .mob i{width:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='18'%3E%3Crect x='2' y='1' width='6' height='10' rx='3' fill='none' stroke='%23cfd8f5' stroke-width='2'/%3E%3Cpath d='M5 9.500V19M5 0v2.5' stroke='%238793c4' stroke-width='2.4'/%3E%3C/svg%3E") 50% 100%/10px 18px repeat-y}
+.lp[data-line=vine] .tether,[data-line=vine] .tether,[data-line=vine] .fxl,[data-line=vine] .mob i{width:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='30'%3E%3Cpath d='M9 0q5 7.5 0 15t0 15' fill='none' stroke='%233f9e55' stroke-width='2.6'/%3E%3Cpath d='M11 7q6-5 7 0-3 4-7 0zM7 21q-6-5-7 0 3 4 7 0z' fill='%237fe08a'/%3E%3C/svg%3E") 50% 100%/18px 30px repeat-y}
+.lp[data-line=laser] .tether,[data-line=laser] .tether,[data-line=laser] .fxl,[data-line=laser] .mob i{width:4px;border-radius:2px;background:linear-gradient(90deg,#ff2f8e,#fff 50%,#ff2f8e);box-shadow:0 0 12px 2px #ff2f8e}
+.lp[data-line=beam] .tether,[data-line=beam] .tether{width:2px;background:linear-gradient(hsl(var(--h) 80% 72%/.65),#ffffff90);box-shadow:none;border-radius:0}
+.fx .fxl{margin-left:0;translate:-50% 0}
+.prompt,.lbl,.dim{text-shadow:0 1px 10px #000a}
+/* skies */
+[data-sky=aurora] #neb,.sp[data-sky=aurora]{background:radial-gradient(90% 26% at 30% 24%,#2ee6a8a0,transparent 75%),radial-gradient(80% 20% at 75% 38%,#3aa0ff90,transparent 75%),radial-gradient(70% 16% at 55% 12%,#a56bff80,transparent 75%),linear-gradient(#041a24,#062b2c 60%,#03101a)}
+[data-sky=rose] #neb,.sp[data-sky=rose]{background:radial-gradient(60% 50% at 78% 22%,#e0407aa8,transparent 72%),radial-gradient(50% 50% at 20% 70%,#8a3bd6a0,transparent 72%),radial-gradient(30% 22% at 58% 46%,#ffab7a66,transparent 72%),linear-gradient(#1f0720,#2a0a2c)}
+[data-sky=grid] #neb,.sp[data-sky=grid]{background:repeating-linear-gradient(90deg,#ff4fd855 0 2px,transparent 2px 9%) 0 100%/100% 22% no-repeat,repeating-linear-gradient(#ff4fd855 0 2px,transparent 2px 20%) 0 100%/100% 22% no-repeat,linear-gradient(#0000 77.6%,#ff8ae8 77.7% 78%,#1a0436 78.1%),radial-gradient(circle at 80% 72%,#d1486f 0 10%,#ff3f8e55 10.3%,transparent 26%) no-repeat,linear-gradient(#12052e,#4a0d62 78%)}
+[data-sky=dawn] #neb,.sp[data-sky=dawn]{background:radial-gradient(130% 60% at 50% 128%,#050a1c 0 66%,#7fd0ff 66.5%,#2f86ea 69%,#1a4fa85c 78%,transparent 100%),radial-gradient(60% 34% at 72% 76%,#ffb36b99,transparent 72%),linear-gradient(#040a20,#0a1f48 70%,#1b3a6e)}
+[data-sky=hole] #neb,.sp[data-sky=hole]{background:radial-gradient(circle at 82% 94%,#000 0 8%,#ffdf9a 8.3%,#ff9a3d 9.5%,#c2451a88 13%,transparent 26%),radial-gradient(80% 9% at 82% 94%,#ffb35c77,transparent 75%),radial-gradient(80% 60% at 20% 10%,#3a1a6a99,transparent 72%),linear-gradient(#07040f,#0d0718)}
+.sp[data-sky=deep]{background:radial-gradient(70% 60% at 80% 15%,hsl(204 80% 45%),transparent 75%),radial-gradient(70% 60% at 5% 95%,hsl(246 72% 45%),transparent 75%),#081022}
+@media(max-width:720px){
+ #dust{margin-left:auto;padding:4px 13px 4px 6px;order:-1}header{column-gap:8px}header h1{font-size:17px}#acct{order:-1}
+ .bay{padding:0 12px 10px;border-radius:24px;column-gap:8px;top:4px}.bs{height:100px}.bs svg{width:34px;height:34px}.hg:nth-child(4) svg{width:44px;height:44px}.bs .tether{max-height:30px}.ba{font-size:15px}
+ .shop{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.it{padding:8px 4px 10px;border-radius:20px}.it b{font-size:14px}.it>svg{height:74px}.sp{width:70px;height:70px}.pp{grid-template-columns:38px 38px;height:80px}.pp svg{width:38px;height:38px}.lp{height:80px}.lp .tether{height:34px}
+ .fly{width:130px;bottom:auto;top:226px}.bal b{font-size:30px}
+}
 /* answer show */
 .fx{position:fixed;inset:0;z-index:50;display:none;background:transparent;overflow:hidden;cursor:pointer}
 .fx.show{display:block;animation:fade .15s both}
@@ -288,6 +338,8 @@ pre{white-space:pre-wrap;margin:0;font:15px/1.55 ui-monospace,Menlo,monospace;co
     <button data-go="archive" class="dk">Archive</button>
     <button data-go="how">Help</button>
   </nav>
+  <button id="dust" data-go="hangar" aria-label="Hangar"></button>
+  <button id="acct" data-go="account" aria-label="Log in" hidden><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5" fill="currentColor"/><path d="M3 21a9 8 0 0 1 18 0z" fill="currentColor"/></svg></button>
   <button id="snd" aria-pressed="false" aria-label="Sound"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/><path class="off" d="m17 9 5 6M22 9l-5 6"/></svg></button>
 </header>
 <div id="sky" aria-hidden="true"></div>
@@ -711,7 +763,7 @@ function submit(text){
   const t0=norm(p.ans[i][0]),tt=match.core,alias=!fixed&&![t0,t0+'s',t0+'es',t0.replace(/y$/,'ies')].includes(tt);
   lock({text:p.ans[i][0],typed,fixed,alias,rank:i,pts:pointsOf(p,i),pct:pctOf(p,i)});
 }
-function lock(a){if(S.reveal)return;if(a.pts===100){const q=cur().q,g=gemsFound();a.newGem=!g[q];g[q]=a.text;LS.set('gems',g)}S.answers.push(a);S.reveal=a;S.misses=0;S.msg='';S.revAt=Date.now();saveProg();render();drawSky(true);if(!playFx(a))beep(a.pts);say(a.rank<0?`${a.timeout?'Out of time':'Signal lost'}. No answer counted. Total ${total()} AU.`:`${title(a.text)}: ${RARITY[rarityOf(a.pts)][0]}, plus ${a.pts} AU. Total ${total()} AU.`)}
+function lock(a){if(S.reveal)return;if(a.pts===100){const q=cur().q,g=gemsFound();a.newGem=!g[q];g[q]=a.text;LS.set('gems',g);cloudSoon()}S.answers.push(a);S.reveal=a;S.misses=0;S.msg='';S.revAt=Date.now();saveProg();render();drawSky(true);if(!playFx(a))beep(a.pts);say(a.rank<0?`${a.timeout?'Out of time':'Signal lost'}. No answer counted. Total ${total()} AU.`:`${title(a.text)}: ${RARITY[rarityOf(a.pts)][0]}, plus ${a.pts} AU. Total ${total()} AU.`)}
 // ---------- answer show: canvas particles, warp, supernova, cracks, glitch ----------
 // Bigger band, bigger show. Common: planet drops on its line. Uncommon: splash. Rare: hyperspace jump.
 // One in an Outlier: hyperspace, supernova, god rays, fireworks, letter slam. Not so secret: asteroid
@@ -850,10 +902,205 @@ function finish(){
     if(S.day===(S.at||today())){st.streak=streaks().cur;st.last=S.day}
     st.played++;st.sum+=sc;st.best=Math.max(st.best,sc);LS.set('stats',st);
   }else if(S.mode==='pack'){const pb=LS.get('packbest',{});if(!(pb[S.packId]>=sc)){pb[S.packId]=sc;LS.set('packbest',pb)}}else if(S.mode==='unlimited'){const b=LS.get('ubest',0);if(sc>b)LS.set('ubest',sc)}
-  S.screen='result';render();
+  payFlight();S.screen='result';render();cloudSoon();
 }
 
 // ---------- views ----------
+// ---------- hangar: cosmetics bought with stardust, or unlocked by playing ----------
+// [id, name, price] or [id, name, {gems|streak|played: n}]. The first of each kind is free.
+const SHOP=[
+ ['probe','Probes',[['voyager','Voyager',0],['paper','Paper plane',60],['rocket','Red rocket',120],['duck','Rubber duck',200],['saucer','Saucer',260],['cat','Astro cat',400],['comet','Comet rider',{streak:7}],['gold','Golden voyager',{gems:10}]]],
+ ['trail','Trails',[['ember','Ember',0],['ice','Ice',60],['bubbles','Bubbles',100],['pixels','Pixels',160],['rainbow','Rainbow',300],['stars','Star shower',{gems:3}]]],
+ ['line','Lines',[['beam','Light beam',0],['rope','Rope',50],['candy','Candy cane',90],['chain','Chain',140],['vine','Vine',180],['laser','Laser',240]]],
+ ['sky','Skies',[['deep','Deep space',0],['aurora','Aurora',150],['rose','Rose nebula',150],['grid','Retro grid',300],['dawn','Planet dawn',350],['hole','Black hole',450]]],
+ ['set','Planet sets',[['classic','Classic',0],['balls','Game balls',400],['sweets','Sweet shop',500]]]];
+const itemOf=(c,id)=>SHOP.find(s=>s[0]===c)[2].find(i=>i[0]===id);
+const DEV=LS.get('dev')||(()=>{const d=Math.random().toString(36).slice(2,10);LS.set('dev',d);return d})();
+const owned=()=>LS.get('owned',{});
+const worn=()=>({probe:'voyager',trail:'ember',line:'beam',sky:'deep',set:'classic',...LS.get('worn',{})});
+// what to draw right now: what you wear, plus whatever you are trying on in the hangar
+let lookC=null;
+const look=()=>lookC||(lookC={...worn(),...(S.screen==='hangar'&&S.pick?{[S.pick[0]]:S.pick[1]}:{})});
+const NEEDS={gems:['gem','gems',()=>Object.keys(gemsFound()).length],streak:['day streak','day streak',()=>streaks().best],played:['flight','flights',()=>LS.get('stats',{played:0}).played]};
+function hasItem(c,id){const i=itemOf(c,id);if(!i)return false;const p=i[2];if(p===0||owned()[c+'.'+id])return true;if(typeof p==='number')return false;const k=Object.keys(p)[0];return NEEDS[k][2]()>=p[k]}
+// stardust = earned (kept per device so two devices can merge) minus the price of what you own
+function dust(){
+  let e=LS.get('earned');
+  if(!e){e={base:60+Math.round(dayRecs().reduce((a,{rec})=>a+(+rec.score||0),0)/5)+25*Object.keys(gemsFound()).length};LS.set('earned',e)}
+  const spent=Object.keys(owned()).reduce((a,k)=>{const [c,id]=k.split('.'),i=SHOP.some(s=>s[0]===c)&&itemOf(c,id);return a+(i&&typeof i[2]==='number'?i[2]:0)},0);
+  return Math.max(0,Object.values(e).reduce((a,b)=>a+(+b||0),0)-spent);
+}
+function payFlight(){
+  dust();const e=LS.get('earned',{}),g=S.answers.filter(a=>a.newGem).length;
+  const pay=Math.round(total()/10)*(S.mode==='daily'?2:1)+25*g;
+  e[DEV]=(e[DEV]||0)+pay;LS.set('earned',e);S.paid=pay;
+}
+function wear(c,id){LS.set('worn',{...worn(),[c]:id,at:Date.now()});cloudSoon()}
+function buy(){
+  const [c,id]=S.pick||[],i=c&&itemOf(c,id);if(!i||hasItem(c,id)||typeof i[2]!=='number'||dust()<i[2])return;
+  LS.set('owned',{...owned(),[c+'.'+id]:1});wear(c,id);beep(100);S.got=c+'.'+id;render();say(i[1]+' is yours.');
+}
+const dustIcon='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1q1.6 9.4 11 11-9.4 1.6-11 11-1.6-9.4-11-11 9.4-1.6 11-11z" fill="#ffc861"/></svg>';
+// probes: drawn nose right around 0,0, about 44 wide
+const PROBE={
+ voyager:(a='#f3f4ff',b='#aab4dd',c='#4aa9f5',d='#f3f4ff')=>`<rect x="-12" y="-6" width="17" height="12" rx="3" fill="${a}"/><rect x="-12" y="1" width="17" height="5" rx="2.5" fill="${b}"/><path d="M-9-19h11v11h-11zM-9 8h11v11h-11z" fill="${c}" stroke="${d}" stroke-width="1.2"/><path d="M-3.5-19v11M-3.5 8v11M-9-13.500h11M-9 13.500h11" stroke="${d}" stroke-width=".8"/><path d="M5-8Q17 0 5 8z" fill="${a}"/><line x1="10" y1="0" x2="18" y2="0" stroke="${d}" stroke-width="1.6"/><circle cx="18" r="2" fill="#ff7a59"/>`,
+ gold:()=>PROBE.voyager('#fff0b0','#e09a2a','#c2451a','#ffd977')+glint(-14,-14,4)+glint(14,-11,3),
+ paper:()=>`<path d="M22 0-18-14l7 11z" fill="#fff"/><path d="M22 0-11-3l-3 14z" fill="#b9c6ee"/><path d="M22 0-18 13l7-10z" fill="#e6ecff"/><path d="M22 0-11-1.5-11 3z" fill="#8494c9"/>`,
+ rocket:()=>`<path d="M-14-6-22-15l3 9zM-14 6l-8 9 3-9z" fill="#a3182c"/><path d="M-9-7-17-16h9l8 7zM-9 7l-8 9h9l8-7z" fill="#ff5a4d"/><path d="M-15-7H4Q17-6 23 0 17 6 4 7h-19z" fill="#f7f8ff"/><path d="M-15 1h37Q16 6 4 7h-19z" fill="#bcc6e6"/><path d="M8-6.500Q18-5 23 0 18 5 8 6.500z" fill="#ff5a4d"/><path d="M8 1h14.500Q18 5 8 6.500z" fill="#c22a35"/><circle cx="0" r="4" fill="#4aa9f5" stroke="#5c6ba6" stroke-width="1.5"/><circle cx="-1.2" cy="-1.2" r="1.2" fill="#fff"/><rect x="-18" y="-4" width="4" height="8" rx="1" fill="#5c6ba6"/>`,
+ duck:()=>`<path d="M-20-6q4 3 9 2 6-4 12 1 9 0 10 6 0 10-14 10T-20 5z" fill="#ffd23d"/><path d="M-19 3q7 6 30 0-1 10-14 10T-19 3z" fill="#eba51e"/><path d="M-10 2q6-5 11 0-3 6-11 0z" fill="#f2b428"/><circle cx="8" cy="-8" r="8.5" fill="#ffdf5e"/><path d="M15-10q8 0 8 3-3 3-9 2z" fill="#ff7a35"/><circle cx="10.5" cy="-10.5" r="1.8" fill="#1b1430"/><circle cx="11.1" cy="-11.1" r=".6" fill="#fff"/>`,
+ saucer:()=>`<path d="M-9-4a10 10.5 0 0 1 20 0z" fill="#a9f0ff"/><path d="M-6-5a7 8 0 0 1 6-7" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="1" cy="-7" r="3.6" fill="#62d66b"/><circle cx="-.4" cy="-7.6" r=".9" fill="#0b2a12"/><circle cx="2.6" cy="-7.6" r=".9" fill="#0b2a12"/><ellipse cx="1" cy="1" rx="22" ry="7" fill="#c9d2f0"/><path d="M-21 1a22 7 0 0 0 44 0q-22 6-44 0z" fill="#7683b4"/>${[-13,-4,6,15].map((x,i)=>`<circle cx="${x}" cy="${i%3?3.6:2.2}" r="1.9" fill="${['#ff7a59','#ffc861','#7fffc2','#ff8ad8'][i]}"/>`).join('')}`,
+ cat:()=>`<path d="M-9 5q-13 3-12-7" stroke="#ff9a4a" stroke-width="3.6" fill="none" stroke-linecap="round"/><rect x="-12" y="0" width="18" height="13" rx="6" fill="#eef1ff"/><path d="M-12 8q9 5 18 0-1 5-6 5h-6q-5 0-6-5z" fill="#a9b4dc"/><rect x="-14" y="1" width="6" height="9" rx="2" fill="#ff5a4d"/><path d="M0-12l1-8 6 4zM17-12l1-8-6 4z" fill="#ff9a4a"/><circle cx="9" cy="-6" r="9.5" fill="#ffb066"/><path d="M8-15h3l-1.5 5z" fill="#d96a1e"/><circle cx="6" cy="-7" r="1.5" fill="#1b1430"/><circle cx="13" cy="-7" r="1.5" fill="#1b1430"/><path d="M8.5-4h2l-1 1.200z" fill="#d2415a"/><path d="M4-3-1-4M4-2l-4 1M15-3l5-1M15-2l4 1" stroke="#fff" stroke-width=".7"/><circle cx="9" cy="-6.5" r="12.5" fill="#a9e4ff" fill-opacity=".2" stroke="#e4f5ff" stroke-width="1.6"/><path d="M1-13a11 11 0 0 1 6-4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+ comet:()=>`<path d="M-24-7Q-8-15 6-11L-24 0zM-24 6Q-8 15 6 11L-26 1z" fill="#58c8ff" opacity=".7"/><path d="M-22-2Q-4-9 8-8V8Q-4 9-22 3z" fill="#c4f1ff" opacity=".9"/><circle cx="9" r="12" fill="#2f86ea"/><path d="M-3-1a12 12 0 0 1 23-4Q10 3-3-1z" fill="#a6ecff"/><circle cx="6" cy="5" r="2.6" fill="#1a56b8"/><circle cx="14" cy="3" r="1.7" fill="#1a56b8"/>${glint(14,-9,4)}`};
+const probe=id=>(PROBE[id]||PROBE.voyager)();
+// a trail from x0 to x1 (its hot end) along y
+function trail(id,x0,x1,y,h=6){
+  const L=x1-x0;if(L<4)return '';const g='t'+(++gid),r=rng(9);
+  const fade=(c0,c1)=>`<linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="${x0}" x2="${x1}" y1="0" y2="0"><stop offset="0" stop-color="${c0}" stop-opacity="0"/><stop offset=".35" stop-color="${c0}" stop-opacity=".55"/><stop offset="1" stop-color="${c1}"/></linearGradient>`;
+  const wedge=w=>`M${x0} ${y}L${x1} ${y-w}V${y+w}z`;
+  const along=(n,f)=>Array.from({length:n},(_,i)=>{const q=(i+.5)/n;return f(x0+L*q,q,r)}).join('');
+  if(id==='rainbow'){const C=['#ff4d5e','#ff9a3d','#ffe14d','#4fd98a','#4aa9f5','#a56bff'];return `<g opacity=".95">${C.map((c,i)=>`<rect x="${x0}" y="${(y-h+i*h/3).toFixed(1)}" width="${L}" height="${(h/3+.3).toFixed(1)}" fill="${c}"/>`).join('')}</g>`}
+  if(id==='ice')return `<defs>${fade('#4aa9f5','#e9fbff')}</defs><path d="${wedge(h*.8)}" fill="url(#${g})"/>`+along(Math.min(40,L/16|0)+2,(x,q)=>`<path transform="translate(${x.toFixed(1)} ${(y+(r()-.5)*h*2.6).toFixed(1)}) rotate(${(r()*60)|0})" d="M0-3V3M-2.6-1.5 2.6 1.500M-2.6 1.5 2.6-1.5" stroke="#dff7ff" stroke-width="1.1" opacity="${(.25+q*.75).toFixed(2)}"/>`);
+  if(id==='bubbles')return along(Math.min(60,L/9|0)+3,(x,q)=>{const s=1.2+r()*h*.62;return `<circle cx="${x.toFixed(1)}" cy="${(y+(r()-.5)*h*2.2).toFixed(1)}" r="${s.toFixed(1)}" fill="#8fe6ff" fill-opacity=".28" stroke="#d8f8ff" stroke-width="1" opacity="${(.3+q*.7).toFixed(2)}"/>`});
+  if(id==='pixels'){const u=h*.66;return along(Math.min(80,L/u|0)+1,(x,q)=>[-1,0,1].map(k=>r()<.25+q*.75?`<rect x="${(Math.round(x/u)*u).toFixed(1)}" y="${(y+k*u-u/2).toFixed(1)}" width="${(u*.86).toFixed(1)}" height="${(u*.86).toFixed(1)}" fill="${['#ff4fa3','#ffe14d','#4ff0d0'][(r()*3)|0]}" opacity="${(.35+q*.65).toFixed(2)}"/>`:'').join(''))}
+  if(id==='stars')return `<defs>${fade('#ff9a3d','#fff4c2')}</defs><path d="${wedge(h*.3)}" fill="url(#${g})"/>`+along(Math.min(44,L/13|0)+3,(x,q)=>glint(x,y+(r()-.5)*h*2.6,1.5+r()*h*.7*(.5+q*.5),r()<.3?'#fff':'#ffd977'));
+  return `<defs>${fade('#ff5a2d','#ffd977')}</defs><path d="${wedge(h*.75)}" fill="url(#${g})"/><path d="M${x0+L*.55} ${y}L${x1} ${y-h*.3}V${y+h*.3}z" fill="#fff4c2"/>`;
+}
+const probePic=(id,sz)=>`<svg width="${sz}" height="${sz}" viewBox="-27 -27 54 54" aria-hidden="true">${probe(id)}</svg>`;
+// other planet sets for the four bands; the asteroid is the same in all of them
+const SETS={
+ balls:[
+  sz=>globe(sz,20,['#fff','#e6eaf5','#8f98b8'],Array.from({length:49},(_,i)=>`<circle cx="${11+(i%7)*7+(((i/7)|0)%2)*3.5}" cy="${11+((i/7)|0)*7}" r="1.9" fill="#a9b2cd"/>`).join(''),{halo:.1}),
+  sz=>globe(sz,21,['#c6f0ff','#3aa0ee','#0f3f92'],'<path d="M26 18Q8 28 8 56h20Q18 36 26 18z" fill="#fff"/><path d="M26 18Q34 32 32 58h22Q48 28 26 18z" fill="#ffe14d"/><path d="M26 18Q46 14 58 30V4H20z" fill="#fff"/><circle cx="26" cy="18" r="3.200" fill="#ffe14d"/>'),
+  sz=>globe(sz,22,['#b48aff','#5a2bc4','#1c0a52'],'<circle cx="30" cy="29" r="10" fill="#fff"/><text x="30" y="35" text-anchor="middle" font-family="Unbounded,Arial Black,sans-serif" font-weight="800" font-size="16" fill="#2a1168">8</text>'),
+  sz=>globe(sz,20,['#fffbe0','#ffbe3d','#b8420f'],Array.from({length:8},(_,i)=>`<path d="M10 ${12+i*5.6}h44" stroke="#a84a10" stroke-width="1"/>`).join('')+[4,9.5,14,18].map(a=>`<ellipse cx="32" cy="32" rx="${a}" ry="20" fill="none" stroke="#a84a10" stroke-width="1"/>`).join('')+'<path d="M24 18h5v5h-5zM36 24h5v5h-5zM19 35h5v5h-5zM31 40h5v5h-5zM42 35h4v5h-4z" fill="#fffbe6"/>',{front:'<path d="M32 12V2" stroke="#ffe9a8" stroke-width="2"/>'+glint(52,13,6)+glint(10,44,4.5)+glint(51,51,3),cls:'glow',halo:.34})],
+ sweets:[
+  sz=>globe(sz,20,['#ffe9c9','#d39a5c','#7c4a22'],'<g fill="#5a2f14"><circle cx="25" cy="24" r="3.6"/><circle cx="38" cy="21" r="2.6"/><circle cx="41" cy="34" r="3.8"/><circle cx="28" cy="37" r="3"/><circle cx="19" cy="34" r="2.2"/><circle cx="36" cy="45" r="2.6"/></g>',{halo:.1}),
+  sz=>globe(sz,20,['#d9f8ff','#49b6f2','#12509e'],Array.from({length:8},(_,i)=>`<path d="M32 32Q${(32+26*Math.cos(i*.785)).toFixed(1)} ${(32+26*Math.sin(i*.785)).toFixed(1)} ${(32+30*Math.cos(i*.785+.5)).toFixed(1)} ${(32+30*Math.sin(i*.785+.5)).toFixed(1)}L${(32+30*Math.cos(i*.785+.9)).toFixed(1)} ${(32+30*Math.sin(i*.785+.9)).toFixed(1)}Q${(32+24*Math.cos(i*.785+.4)).toFixed(1)} ${(32+24*Math.sin(i*.785+.4)).toFixed(1)} 32 32z" fill="#fff" opacity=".85"/>`).join(''),{back:'<path d="M13 32 1 23v18zM51 32l12-9v18z" fill="#8fdcff"/>'}),
+  sz=>globe(sz,22,['#f6d5ff','#a45df2','#4b1c94'],`<path d="M8 8h48v26q-4 7-8 1-4 9-9 1-4 8-9 1-5 7-9-1-5 6-13-2z" fill="#e2a5ff"/>${[[22,20,30,'#ffe14d'],[33,16,-40,'#7fffc2'],[42,24,60,'#fff'],[28,29,-15,'#ff6b9d'],[40,31,10,'#ffe14d'],[17,28,70,'#7fffc2']].map(([x,y,a,c])=>`<rect x="-3" y="-1.1" width="6" height="2.2" rx="1.1" fill="${c}" transform="translate(${x} ${y}) rotate(${a})"/>`).join('')}<circle cx="32" cy="32" r="6" fill="#1b0b3a"/>`),
+  sz=>globe(sz,19,['#fff6c9','#ffb52e','#b34a12'],'<path d="M8 8h48v22q-5 8-10 1-5 10-10 1-5 7-10 0-5 9-10 0-4 5-8-1z" fill="#fff3d6"/><path d="M12 41q20 6 40 0v3q-20 6-40 0z" fill="#ff6b5c"/>',{front:'<circle cx="32" cy="9" r="5.5" fill="#e0263e"/><circle cx="30" cy="7" r="1.6" fill="#ffb3bd"/><path d="M32 4q2-4 7-3" stroke="#4fc98c" stroke-width="1.6" fill="none"/>'+glint(54,15,5.5)+glint(9,47,4)+glint(50,52,3),cls:'glow',halo:.34})]};
+function planet(k,sz,set=look().set){const f=SETS[set]&&SETS[set][k];return f?f(sz):classicPlanet(k,sz)}
+const SKYH={aurora:[158,188],rose:[338,288],grid:[288,318],dawn:[214,14],hole:[258,28]};
+function applyLook(){
+  lookC=null;const l=look(),b=document.body.dataset;b.line=l.line;b.sky=l.sky;
+  const h=SKYH[l.sky],rs=document.documentElement.style;if(h){rs.setProperty('--h',h[0]);rs.setProperty('--h2',h[1])}
+}
+function shopPic(c,id){
+  if(c==='probe')return probePic(id,92);
+  if(c==='trail')return `<svg width="128" height="92" viewBox="-86 -30 116 60" aria-hidden="true">${trail(id,-84,-10,0,8)}<g transform="translate(6 0) scale(.8)">${probe(worn().probe)}</g></svg>`;
+  if(c==='line')return `<span class="lp" data-line="${id}"><i class="tether"></i>${planet(1,46)}</span>`;
+  if(c==='sky')return `<span class="sp" data-sky="${id}" style="--h:${(SKYH[id]||[204])[0]};--h2:${(SKYH[id]||[0,246])[1]}"></span>`;
+  return `<span class="pp">${[0,1,2,3].map(k=>planet(k,48,id)).join('')}</span>`;
+}
+function vHangar(){
+  const d=dust(),w=worn(),pk=S.pick,it=pk&&itemOf(...pk),has=pk&&hasItem(...pk);
+  const need=p=>{const k=Object.keys(p)[0],n=p[k];return k==='streak'?`${n} day streak`:`${n} ${NEEDS[k][1]}`};
+  let act='<span class="dim">Tap anything to try it on.</span>';
+  if(it&&!has){const p=it[2];act=typeof p==='number'?(d>=p?`<button class="go" data-act="buy" id="buyBtn">Buy ${esc(it[1])} · ${p}</button>`:`<span><b>${esc(it[1])}</b> costs ${p}. You need ${p-d} more stardust.</span>`):`<span><b>${esc(it[1])}</b> can't be bought. ${Object.keys(p)[0]==='streak'?`Fly the daily ${p.streak} days in a row`:`Find ${need(p)}`} to unlock it. You're at ${NEEDS[Object.keys(p)[0]][2]()}.</span>`}
+  else if(it)act=`<span><b>${esc(it[1])}</b> ${S.got===pk.join('.')?'is yours, and you are wearing it.':'is on.'}</span>`;
+  return `<section class="card hangar"><div class="hh"><div><h2 class="ttl">Hangar</h2><p class="dim" style="margin:0;font-size:18px">Every flight pays stardust, and the daily pays double. New gems are worth 25 each.</p></div><div class="bal">${dustIcon}<b>${d}</b><span class="dim">stardust</span></div></div>
+  <div class="bay"><svg class="bp" viewBox="-190 -34 230 68" aria-hidden="true">${trail(look().trail,-188,-12,0,11)}<g class="bob"><g transform="scale(1.250)">${probe(look().probe)}</g></g></svg><div class="bs" aria-hidden="true">${[0,1,2,3].map(k=>`<div class="hg" style="--s:${3.6+k*.7}s"><i class="tether" style="height:${[12,24,36,46][k]}px"></i>${planet(k,[34,42,52,62][k])}</div>`).join('')}</div><div class="ba" aria-live="polite">${act}</div></div>
+  ${SHOP.map(([c,n,items])=>`<h3 class="vh">${n}</h3><div class="shop">${items.map(([id,nm,p])=>{const h=hasItem(c,id),on=w[c]===id,sel=pk&&pk[0]===c&&pk[1]===id;return `<button class="it ${on?'on':''} ${sel?'sel':''} ${h?'':'lock'}" data-pick="${c}:${id}" aria-pressed="${on}">${shopPic(c,id)}<b>${nm}</b><span class="${h?'dim':'cost'}">${on?'On':h?'Yours':typeof p==='number'?dustIcon+p:need(p)}</span></button>`}).join('')}</div>`).join('')}
+  <div class="row" style="margin-top:30px">${canCloud()?`<button class="ghost" data-go="account">${acct()?'Your account':'Log in to save this everywhere'}</button>`:`<span class="dim">Your items are saved in this browser.${CLOUD.key&&CLOUD.site?` <a href="${CLOUD.site}" target="_blank" rel="noopener">Play on the main site</a> to log in and keep them on every device.`:''}</span>`}</div></section>`;
+}
+// ---------- accounts: email login and cloud save (Firebase, over plain HTTPS) ----------
+// Fill in key and project from the Firebase console (Project settings) to switch accounts on. Both are
+// public identifiers, not secrets: firestore.rules is what keeps each player's save private.
+// Accounts only run on your own site. Inside claude.ai the page cannot reach Firebase, so login stays hidden.
+const CLOUD={key:'',project:'',site:'https://jiddyclips7-beep.github.io/outlier/'};
+const canCloud=()=>!!(CLOUD.key&&CLOUD.project)&&!window.claude;
+const acct=()=>LS.get('acct',null);
+const LOCAL_ONLY=/^outlier\.(acct|dev|sound|relaxed|seen|urecent|prog\..*)$/;
+let idTok=null,cloudT=0,cloudMsg='',cloudBusy=null;
+const ERR={EMAIL_EXISTS:'That email already has an account. Log in instead.',INVALID_LOGIN_CREDENTIALS:'That email and password don\'t match.',INVALID_PASSWORD:'That email and password don\'t match.',EMAIL_NOT_FOUND:'That email and password don\'t match.',INVALID_EMAIL:'That doesn\'t look like an email address.',MISSING_PASSWORD:'Type a password.',WEAK_PASSWORD:'Use a password with at least 6 characters.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes and try again.',USER_DISABLED:'This account has been turned off.',TOKEN_EXPIRED:'Please log in again.',USER_NOT_FOUND:'Please log in again.',INVALID_REFRESH_TOKEN:'Please log in again.',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'For safety, log out, log in again, then delete.',OPERATION_NOT_ALLOWED:'Email login is not switched on in Firebase yet.'};
+async function hit(url,body,opt={}){
+  let r;try{r=await fetch(url,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,...opt})}catch{throw Object.assign(new Error('Can\'t reach the server. Check your connection.'),{net:1})}
+  const j=await r.json().catch(()=>({}));if(r.ok)return j;
+  const code=String(j.error?.message||r.status).split(/[ :]/)[0];throw Object.assign(new Error(ERR[code]||'Something went wrong. Try again in a minute.'),{status:r.status,code});
+}
+const idUrl=m=>`https://identitytoolkit.googleapis.com/v1/accounts:${m}?key=${CLOUD.key}`;
+const docUrl=()=>`https://firestore.googleapis.com/v1/projects/${CLOUD.project}/databases/(default)/documents/players/${acct().uid}`;
+async function token(){
+  if(idTok&&idTok.till>Date.now())return idTok.t;
+  const j=await hit(`https://securetoken.googleapis.com/v1/token?key=${CLOUD.key}`,{grant_type:'refresh_token',refresh_token:acct().rt});
+  idTok={t:j.id_token,till:Date.now()+50*60e3};return idTok.t;
+}
+const saveKeys=()=>{const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('outlier.')&&!LOCAL_ONLY.test(k))o.push(k.slice(8))}return o};
+const readSave=()=>Object.fromEntries(saveKeys().map(k=>[k,LS.get(k)]));
+const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+// joins two saves so nothing is lost: days, gems and items are combined, bests keep the higher one
+function mergeSave(a,b){
+  const o={...a,...b},maxes=(x,y)=>{const r={...obj(x)};for(const [k,v] of Object.entries(obj(y)))r[k]=Math.max(+r[k]||0,+v||0);return r};
+  o.gems={...obj(a.gems),...obj(b.gems)};o.owned={...obj(a.owned),...obj(b.owned)};
+  o.earned=maxes(a.earned,b.earned);o.packbest=maxes(a.packbest,b.packbest);o.ubest=Math.max(+a.ubest||0,+b.ubest||0);
+  o.worn=(+obj(a.worn).at||0)>(+obj(b.worn).at||0)?a.worn:obj(b.worn);
+  const days=Object.keys(o).filter(k=>/^day\.\d{4}-\d\d-\d\d$/.test(k)).map(k=>+obj(o[k]).score||0),sa=obj(a.stats),sb=obj(b.stats),hi=(+sa.played||0)>(+sb.played||0)?sa:sb;
+  if(days.length>=(+hi.played||0))o.stats={...hi,played:days.length,sum:days.reduce((x,y)=>x+y,0),best:Math.max(0,...days)};else o.stats={...hi,best:Math.max(+sa.best||0,+sb.best||0)};
+  return o;
+}
+async function syncNow(){
+  if(!canCloud()||!acct())return;if(cloudBusy)return cloudBusy;
+  return cloudBusy=(async()=>{
+    const uid=acct().uid,h={Authorization:'Bearer '+await token(),'Content-Type':'application/json'};
+    let cloud={};
+    try{const d=await hit(docUrl(),null,{headers:h});cloud=obj(JSON.parse(d.fields?.data?.stringValue||'{}'))}catch(e){if(e.status!==404)throw e}
+    if(acct()?.uid!==uid)return;
+    dust();const m=mergeSave(readSave(),cloud),s=JSON.stringify(m);
+    if(s!==JSON.stringify(cloud))await hit(docUrl(),null,{method:'PATCH',headers:h,body:JSON.stringify({fields:{data:{stringValue:s},at:{integerValue:String(Date.now())}}})});
+    if(acct()?.uid!==uid)return;
+    // read again: something may have been earned while the save was travelling
+    const f=mergeSave(readSave(),m);for(const k in f)LS.set(k,f[k]);
+    lookC=null;cloudMsg='Saved to your account.';
+  })().catch(e=>{cloudMsg=e.message;if(['TOKEN_EXPIRED','USER_NOT_FOUND','INVALID_REFRESH_TOKEN','USER_DISABLED'].includes(e.code)){idTok=null;try{localStorage.removeItem('outlier.acct')}catch{}}throw e}).finally(()=>{cloudBusy=null;chrome()});
+}
+function cloudSoon(){chrome();if(!canCloud()||!acct())return;clearTimeout(cloudT);cloudT=setTimeout(()=>syncNow().catch(()=>{}),1200)}
+function wipeLocal(){saveKeys().concat(['acct']).forEach(k=>localStorage.removeItem('outlier.'+k));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k.startsWith('outlier.prog.'))localStorage.removeItem(k)}LS.set('dev',DEV);idTok=null;lookC=null}
+async function acctSubmit(f){
+  if(S.busy)return;const email=f.email.value.trim(),password=f.password?.value||'';S.email=email;
+  const mode=S.am||'login';S.busy=1;S.amsg='';S.ok='';const b=f.querySelector('.go');b.disabled=true;b.textContent='One moment…';
+  try{
+    if(mode==='reset'){await hit(idUrl('sendOobCode'),{requestType:'PASSWORD_RESET',email});S={screen:'account',am:'login',email,ok:'If that email has an account, a reset link is on its way. Check spam too.'}}
+    else{
+      const j=await hit(idUrl(mode==='new'?'signUp':'signInWithPassword'),{email,password,returnSecureToken:true});
+      LS.set('acct',{uid:j.localId,email:j.email||email,rt:j.refreshToken});idTok={t:j.idToken,till:Date.now()+50*60e3};
+      let ok=mode==='new'?'Your account is ready, and your progress is in it.':'Welcome back. Your progress is here.';
+      try{await syncNow()}catch(e){ok='You\'re logged in, but saving didn\'t work yet: '+e.message}
+      S={screen:'account',ok};
+    }
+  }catch(e){
+    if(mode==='reset'&&e.code==='EMAIL_NOT_FOUND')S={screen:'account',am:'login',email,ok:'If that email has an account, a reset link is on its way. Check spam too.'};
+    else{S.busy=0;S.amsg=e.message}
+  }
+  render();say(S.amsg||S.ok||'');
+}
+async function acctAct(a){
+  if(a==='amode-login'||a==='amode-new'||a==='amode-reset'){S={screen:'account',am:a.slice(6),email:document.getElementById('em')?.value||S.email};return render()}
+  if(S.busy)return;S.busy=1;
+  try{
+    if(a==='async'){await syncNow();S.ok='Everything is saved.'}
+    if(a==='aout'){clearTimeout(cloudT);if(cloudBusy)await cloudBusy.catch(()=>{});await syncNow();wipeLocal();S={screen:'account',am:'login',ok:'Logged out. Your progress is safe in your account.'}}
+    if(a==='adel'){if(!S.sure){S.sure=1;S.busy=0;return render()}
+      const t=await token();await hit(docUrl(),null,{method:'DELETE',headers:{Authorization:'Bearer '+t}});await hit(idUrl('delete'),{idToken:t});
+      localStorage.removeItem('outlier.acct');idTok=null;S={screen:'account',am:'new',ok:'Your account and its saved copy are deleted. Your progress is still in this browser.'}}
+  }catch(e){S.amsg=a==='aout'?'Not logged out, because your latest progress couldn\'t be saved: '+e.message:e.message}
+  S.busy=0;render();say(S.amsg||S.ok||'');
+}
+function vAccount(){
+  const a=acct(),note=`${S.ok?`<p class="okm" role="status">${esc(S.ok)}</p>`:''}<div class="msg" role="alert">${esc(S.amsg||'')}</div>`,pic=`<div class="ap" aria-hidden="true"><svg viewBox="-150 -40 190 80">${trail(look().trail,-148,-12,0,12)}<g class="bob"><g transform="scale(1.400)">${probe(look().probe)}</g></g></svg></div>`;
+  if(!canCloud())return `<section class="card nova"><div>${pic}</div><div><h2 class="ttl">Accounts</h2><p style="font-size:18px">Your progress is saved in this browser.${CLOUD.key?` <a href="${CLOUD.site}" target="_blank" rel="noopener">Play on the main site</a> to log in.`:''}</p></div></section>`;
+  if(a)return `<section class="card nova"><div>${pic}</div><div><h2 class="ttl">You're logged in</h2><p style="font-size:18px;margin:0;overflow-wrap:anywhere">${esc(a.email)}</p>${note}<p class="dim">Flights, gems, stardust and items save by themselves. Log in anywhere else to pick them up.</p>
+    <div class="row"><button class="go" data-go="hangar">Open the hangar</button><button class="ghost" data-act="async">Save now</button><button class="ghost" data-act="aout">Log out</button></div>
+    <p style="margin-top:34px"><button class="ghost" data-act="adel">${S.sure?'Yes, delete my account for good':'Delete account'}</button></p></div></section>`;
+  const m=S.am||'login',T={login:['Log in','Log in'],new:['Create an account','Create account'],reset:['Reset your password','Send reset link']}[m];
+  return `<section class="card nova"><div>${pic}</div><div><h2 class="ttl">${T[0]}</h2><p style="font-size:18px;margin:0">${m==='reset'?'We\'ll email you a link to set a new one.':m==='new'?'Keep your gems, stardust and items on every device. What you have now comes with you.':'Pick up your gems, stardust and items on any device.'}</p>${note}
+    <form id="af"><label for="em">Email</label><input type="email" id="em" name="email" required autocomplete="email" value="${esc(S.email||'')}">${m==='reset'?'':`<label for="pw">Password</label><input type="password" id="pw" name="password" required minlength="6" autocomplete="${m==='new'?'new-password':'current-password'}">`}<button class="go xl">${T[1]}</button></form>
+    <div class="row">${m==='login'?'<button class="ghost" data-act="amode-new">Create an account</button><button class="ghost" data-act="amode-reset">Forgot password</button>':'<button class="ghost" data-act="amode-login">Back to log in</button>'}</div>
+    <p class="dim small">Your email is only used to log you in. Passwords are handled by Google Firebase, and Outlier never sees or stores them. You can delete your account here at any time.</p></div></section>`;
+}
+// the stardust and account buttons in the header
+function chrome(){
+  const d=document.getElementById('dust'),n=dust();d.innerHTML=probePic(worn().probe,30)+`<b>${n}</b>`;d.setAttribute('aria-label',`Hangar, ${n} stardust`);
+  const a=document.getElementById('acct');a.hidden=!canCloud();a.classList.toggle('in',!!acct());a.setAttribute('aria-label',acct()?'Your account':'Log in');
+}
 // gems found: {prompt: answer}, from this browser's saved gems and past daily flights
 function gemsFound(){
   const g={...LS.get('gems',{})};
@@ -883,6 +1130,7 @@ function vHome(){
   return `<div class="home">
   <section class="hero">
     <div class="mob" aria-hidden="true">${hang.map(([k,l,sz,n,au],i)=>`<div class="hang" style="--s:${4.5+i*.8}s"><i style="height:${l}%"></i><div class="pz" style="--z:${sz}">${planet(k,sz)}</div><span class="t${k}">${n}<b>${au} AU</b></span></div>`).join('')}</div>
+    <svg class="fly" viewBox="-190 -34 230 68" aria-hidden="true">${trail(look().trail,-188,-12,0,11)}<g transform="scale(1.2)">${probe(look().probe)}</g></svg>
     <div class="txt">
       <h2>Say what nobody else would.</h2>
       <p>Seven prompts. One answer each. The rarer your answer, the better your planet and the farther you fly.</p>
@@ -923,7 +1171,7 @@ const crater=(x,y,r,d,l)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${d}"/><pa
 const ringPair=(rx,ry,rot,c1,c2,w)=>{const t=`transform="rotate(${rot} 32 32)"`,h=(k,x,y)=>`M${32-x} 32a${x} ${y} 0 0 ${k} ${2*x} 0`,mk=k=>`<g fill="none" ${t}><path d="${h(k,rx,ry)}" stroke="${c1}" stroke-width="${w}"/><path d="${h(k,rx-w*1.15,ry-w*.42)}" stroke="${c2}" stroke-width="${w*.6}" opacity=".75"/></g>`;return {back:mk(1),front:mk(0)}};
 const glint=(x,y,s,c='#fff8dc')=>`<path d="M${x} ${y-s}q${s*.14} ${s*.86} ${s} ${s}q${-s*.86} ${s*.14} ${-s} ${s}q${-s*.14} ${-s*.86} ${-s} ${-s}q${s*.86} ${-s*.14} ${s} ${-s}z" fill="${c}"/>`;
 // ---------- the five band planets ----------
-function planet(k,sz){
+function classicPlanet(k,sz){
   if(k===0)return globe(sz,20,['#eef1fb','#a3aac2','#555c78'],crater(25,24,5,'#7f86a0','#dfe4f3')+crater(40,37,6.2,'#7a819b','#d5dbec')+crater(39,20,2.6,'#858ca6','#e3e8f5')+crater(22,40,3.4,'#777e98','#cfd6e8')+crater(31,33,1.6,'#858ca6','#e3e8f5')+crater(30,46,2.2,'#737a94','#c5ccdf')+crater(16,32,1.9,'#858ca6','#e3e8f5'),{halo:.1});
   if(k===1)return globe(sz,21,['#a6ecff','#2f86ea','#0c2f86'],`<path d="M10 22c4-7 12-11 17-9 4 1 3 4 6 5s2 5-2 6-4 5-8 5-4 3-8 1-7-4-5-8zM35 33c5-4 14-3 17 1s0 9-4 13-7 8-11 5-1-7-4-10-1-7 2-9zM42 14c4 0 9 4 8 7s-6 1-8-1-3-6 0-6zM18 42c3-1 6 1 6 4s-4 4-6 2-2-5 0-6z" fill="#4fc98c"/><path d="M12 21c4-5 9-8 14-7-5 2-6 5-10 6zM38 34c4-2 9-2 12 1-5 0-6 2-10 1z" fill="#a6eba0" opacity=".8"/><path d="M8 30c7-3 11 1 17-1M30 27c6-3 12 1 20-2M16 39c5-2 9 0 13-1M40 44c4-2 8 0 11-2" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".85"/>`);
   if(k===2)return globe(sz,17.5,['#f1dcff','#9a6bff','#3d1c96'],`<path d="M12 22q10 3 20 0t20 0v4q-10 3-20 0t-20 0z" fill="#d9bcff"/><path d="M12 30q10-3 20 0t20 0v3q-10-3-20 0t-20 0z" fill="#7440e0"/><path d="M12 37q10 3 20 0t20 0v5q-10 3-20 0t-20 0z" fill="#c59bff"/><path d="M12 45q10-2 20 0t20 0v2H12z" fill="#6a35d6"/><ellipse cx="38" cy="39" rx="4" ry="2" fill="#fbeaff"/>`,ringPair(30,8,-16,'#eadbff','#a57bff',2.6));
@@ -1036,7 +1284,7 @@ function vResult(){
     <div class="big score"><span data-count="${sc}">${sc}</span> <small>AU</small></div>
     <h2>${t==='Launch pad'?'Still on the launch pad':t==='Outlier'?'You are the Outlier':`Reached ${/belt|cloud/.test(t)?'the ':''}${t.replace('The','the')}`}</h2>
     <div class="dim">${up?`${need} AU more gets you to ${/belt|cloud/.test(up[1])?'the ':''}${up[1].replace('The','the').replace('Low','low')}.`:'There is nowhere farther to go.'}</div>
-    ${best}</div></div>
+    ${S.paid?`<button class="paid" data-go="hangar">${dustIcon}+${S.paid} stardust</button><br>`:''}${best}</div></div>
     <div class="list">${list}</div>
     <div class="share"><button class="go xl" data-act="copy" id="copyBtn">Copy result</button><pre id="share">${esc(shareText())}</pre></div>
     <div class="row" style="margin-top:20px">${S.mode==='pack'?`<button class="ghost" data-pack="${esc(S.packId)}">Play again</button><button class="ghost" data-go="packs">All packs</button>`:S.mode==='unlimited'?'<button class="ghost" data-act="unlimited">Fly again</button><button class="ghost" data-go="packs">Packs</button>':'<button class="ghost" data-act="unlimited">Play unlimited</button><button class="ghost" data-go="archive">Archive</button>'}</div>
@@ -1058,7 +1306,7 @@ function vHow(){
   <div><h3>One flight a day</h3><p>Everyone gets the same seven prompts, and a new set lands at midnight. A perfect flight is 700 AU.</p></div>
   <div><h3>Then keep going</h3><p>Unlimited never runs out, packs stick to one subject, and Supernova is hot potato for a room full of friends.</p></div></div>
   <button class="go xl" data-act="daily">Launch today's flight</button>
-  <p class="dim small">${PROMPTS.length} prompts and ${PROMPTS.reduce((a,p)=>a+p.ans.length,0).toLocaleString()} answers on the chart. Your logbook stays in this browser.</p></section>`;
+  <p class="dim small">${PROMPTS.length} prompts and ${PROMPTS.reduce((a,p)=>a+p.ans.length,0).toLocaleString()} answers on the chart. Your progress stays in this browser unless you log in.</p></section>`;
 }
 
 // ---------- Supernova: pass-and-play party mode ----------
@@ -1125,9 +1373,10 @@ function vPacks(){
 }
 function render(keepInput){
   const prev=keepInput?document.getElementById('ans')?.value:'';
-  const v={home:vHome,play:vPlay,result:vResult,archive:vArchive,how:vHow,packs:vPacks,party:vParty,gems:vGems}[S.screen]();
+  lookC=null;
+  const v={home:vHome,play:vPlay,result:vResult,archive:vArchive,how:vHow,packs:vPacks,party:vParty,gems:vGems,hangar:vHangar,account:vAccount}[S.screen]();
   const fresh=!keepInput&&S.screen==="play"&&!S.reveal,ns=S.screen+(S.i||0);
-  const hu=S.packId?hueOf(S.packId):({party:18,gems:40,packs:262,archive:222,how:190}[S.screen]??204),rs=document.documentElement.style;rs.setProperty("--h",hu);rs.setProperty("--h2",hu<110?hu-46:hu+42);
+  const hu=S.packId?hueOf(S.packId):({party:18,gems:40,packs:262,archive:222,how:190,hangar:232,account:204}[S.screen]??204),rs=document.documentElement.style;rs.setProperty("--h",hu);rs.setProperty("--h2",hu<110?hu-46:hu+42);applyLook();chrome();
   app.classList.toggle("enter",fresh&&ns!==render.key);if(fresh&&ns!==render.key)boost=1;render.key=S.reveal?"r":ns;
   app.innerHTML=v;
   const navKey=S.screen==='play'||S.screen==='result'?(S.mode==='unlimited'?'unlimited':S.mode==='archive'?'archive':S.mode==='pack'?'packs':'daily'):S.screen;
@@ -1146,17 +1395,20 @@ function render(keepInput){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 
-app.addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('ans').value;if(!v.trim()){S.msg='Type an answer first.';render(true);return say(S.msg)}if(S.screen==='party')partySubmit(v);else submit(v)});
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='af')return acctSubmit(e.target);const v=document.getElementById('ans').value;if(!v.trim()){S.msg='Type an answer first.';render(true);return say(S.msg)}if(S.screen==='party')partySubmit(v);else submit(v)});
 document.addEventListener('click',e=>{
   if(soundOn&&!actx){try{actx=new AudioContext()}catch{}}
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go){const g=b.dataset.go;if(g==='daily')return startRun('daily',today());if(g==='unlimited')return startRun('unlimited');S={screen:g};if(g==='party')S.ph='setup';return render()}
+  if(b.dataset.pick){const [c,i]=b.dataset.pick.split(':');S.pick=[c,i];S.got='';if(hasItem(c,i))wear(c,i);render();document.querySelector(`[data-pick="${b.dataset.pick}"]`)?.focus({preventScroll:true});return}
   if(b.dataset.pack)return startPack(b.dataset.pack);
   if(b.dataset.pdel!=null){S.names.splice(+b.dataset.pdel,1);return render()}
   if(b.id==='snd'){setSound(!soundOn);return}
   if(b.dataset.day)return startRun(b.dataset.day===today()?'daily':'archive',b.dataset.day);
   const a=b.dataset.act;
-  if(a==='daily')startRun('daily',today());
+  if(a==='buy')buy();
+  else if(/^(amode-|async$|aout$|adel$)/.test(a||''))acctAct(a);
+  else if(a==='daily')startRun('daily',today());
   else if(a==='unlimited')startRun('unlimited');
   else if(a==='skip')lock({text:'',rank:-1,pts:0,pct:0});
   else if(a==='next')next();
@@ -1207,15 +1459,15 @@ function drawSky(animate){
   const step=()=>{
     if(Math.abs(target-shown)<0.5||!animate||matchMedia('(prefers-reduced-motion: reduce)').matches)shown=target;else shown+=(target-shown)*0.07;
     const px=X(shown);
-    let s=`<svg viewBox="0 0 ${W} ${H}"><defs><radialGradient id="kn" cx="32%" cy="28%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#02030c" stop-opacity=".75"/></radialGradient><radialGradient id="ks"><stop offset=".5" stop-color="#ffc861"/><stop offset=".62" stop-color="#ff9a4a" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient><linearGradient id="kt" gradientUnits="userSpaceOnUse" x1="${x0}" x2="${Math.max(px,x0+1)}" y1="0" y2="0"><stop offset="0" stop-color="#ffc861" stop-opacity=".2"/><stop offset="1" stop-color="#ff7a59"/></linearGradient></defs>`;
+    let s=`<svg viewBox="0 0 ${W} ${H}"><defs><radialGradient id="kn" cx="32%" cy="28%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#02030c" stop-opacity=".75"/></radialGradient><radialGradient id="ks"><stop offset=".5" stop-color="#ffc861"/><stop offset=".62" stop-color="#ff9a4a" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient></defs>`;
     s+=`<circle cx="0" cy="${cy}" r="${H*.42}" fill="url(#ks)"/><circle cx="0" cy="${cy}" r="${H*.24}" fill="#fff0b8"/>`;
-    s+=`<line x1="${x0}" y1="${cy}" x2="${x1}" y2="${cy}" stroke="#a6b8ff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="1 8" stroke-linecap="round"/><line x1="${x0}" y1="${cy}" x2="${px}" y2="${cy}" stroke="url(#kt)" stroke-width="4" stroke-linecap="round"/>`;
+    s+=`<line x1="${x0}" y1="${cy}" x2="${x1}" y2="${cy}" stroke="#a6b8ff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="1 8" stroke-linecap="round"/>`;
     PL.forEach(([n,au,r,c,ring])=>{const x=X(au),past=shown>=au;r*=m;
       if(r)s+=`<g opacity="${past?1:.8}"><circle cx="${x}" cy="${cy}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${cy}" r="${r}" fill="url(#kn)"/>${ring?`<ellipse cx="${x}" cy="${cy}" rx="${r*1.9}" ry="${r*.5}" fill="none" stroke="#fff1c4" stroke-width="2" transform="rotate(-14 ${x} ${cy})"/>`:''}</g>`;
       else{const rr=rng(au);for(let i=0;i<16;i++)s+=`<circle cx="${(x+(rr()-.5)*30*m).toFixed(1)}" cy="${(cy+(rr()-.5)*H*.55).toFixed(1)}" r="${(rr()*1.8+.6).toFixed(1)}" fill="#c3c9e2" opacity=".8"/>`}
       if(small?['Mars','Jupiter','Neptune'].includes(n):1)s+=`<text x="${x}" y="${H-7}" fill="${past?'#ffc861':'#b3badb'}" font-size="13" text-anchor="middle" font-family="IBM Plex Sans,sans-serif">${n}</text>`;
     });
-    s+=`<g transform="translate(${px},${cy}) scale(${small?.85:1.1})"><path d="M-44 0 L-13 -4 L-13 4 Z" fill="#ff7a59" opacity="${shown>1?.9:0}"/><path d="M-30 0 L-13 -2 L-13 2 Z" fill="#fff4c2" opacity="${shown>1?1:0}"/><rect x="-12" y="-6" width="17" height="12" rx="3" fill="#f3f4ff"/><rect x="-12" y="1" width="17" height="5" rx="2.5" fill="#aab4dd"/><path d="M-9 -19h11v11h-11zM-9 8h11v11h-11z" fill="#4aa9f5" stroke="#f3f4ff" stroke-width="1.2"/><path d="M-3.5 -19v11M-3.5 8v11" stroke="#f3f4ff" stroke-width=".8"/><path d="M5 -8 Q17 0 5 8z" fill="#dfe5ff"/><line x1="10" y1="0" x2="18" y2="0" stroke="#fff" stroke-width="1.6"/><circle cx="18" cy="0" r="2" fill="#ff7a59"/></g>`;
+    s+=trail(look().trail,x0,px-8,cy,small?5:7)+`<g transform="translate(${Math.max(px,x0)},${cy}) scale(${small?.95:1.4})">${probe(look().probe)}</g>`;
     sky.innerHTML=s+'</svg>';
     if(shown!==target)anim=requestAnimationFrame(step);
   };
@@ -1249,18 +1501,18 @@ function sizeSpace(){const d=Math.min(1.5,devicePixelRatio||1);sW=innerWidth;sH=
 addEventListener('resize',sizeSpace);sizeSpace();requestAnimationFrame(flySpace);
 
 // ---------- boot ----------
-// links: #daily #unlimited #archive #packs #gems #supernova #how #pack-<id>
+// links: #daily #unlimited #archive #packs #gems #hangar #account #supernova #how #pack-<id>
 function route(){
   const h=location.hash.slice(1);if(!h)return false;
   if(h==='daily'){startRun('daily',today());return true}
   if(h==='unlimited'){startRun('unlimited');return true}
   if(h==='supernova'){S={screen:'party',ph:'setup'};render();return true}
-  if(['archive','packs','how','home','gems'].includes(h)){S={screen:h};render();return true}
+  if(['archive','packs','how','home','gems','hangar','account'].includes(h)){S={screen:h};render();return true}
   if(h.startsWith('pack-')&&PACKS.some(p=>p.id===h.slice(5))){startPack(h.slice(5));return true}
   return false;
 }
 addEventListener('hashchange',route);
-function start(d){if(d&&d.screen){S=d;render()}else if(!route())render()}
+function start(d){if(d&&d.screen){S=d;render()}else if(!route())render();if(acct())syncNow().then(()=>{if(S.screen==='home'||S.screen==='hangar')render()}).catch(()=>{})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
