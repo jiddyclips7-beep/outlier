@@ -11,7 +11,7 @@ Say what nobody else would. A daily word game: seven prompts a day, and the rare
 - **Themed packs**: Food & drink, Creatures, Space & science, Word play, Around the world, Arts & games, Everyday things, Pop culture, Planet Earth, Out and about, Kitchen & table, Music & screen, Wild science, Game day, Sweet tooth & sips, Storyland, Home & hobbies, Tech & numbers, Jet set, Body works, Down on the farm, Style file, Stage & song, Party time.
 - **Supernova**: pass-and-play party game for one device.
 - **Gem vault**: collect the One in an Outlier gem hidden in every prompt.
-- **Hangar**: spend stardust earned by playing on probes, trails, lines, skies and planet sets.
+- **Hangar**: spend stardust earned by playing on probes, trails, rockets, skies and planet sets.
 
 ## Scoring
 Common 10 AU · Uncommon 30 · Rare 60 · **One in an Outlier** 100 (one hand-picked gem per prompt) · Not so secret 20 (the deep cut everyone reaches for).
