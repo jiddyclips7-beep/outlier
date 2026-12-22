@@ -2,7 +2,7 @@
 
 Say what nobody else would. A daily word game: seven prompts a day, and the rarer your answer, the farther your probe flies.
 
-**Play:** https://jiddyclips7-beep.github.io/outlier/
+**Play:** https://playoutlier.github.io/outlier/
 
 ## Modes
 - **Daily flight**: seven prompts, the same set for every player, changing at local midnight. Quitting partway keeps your progress; a prompt you saw but left counts as out of time.
