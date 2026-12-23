@@ -454,6 +454,7 @@ pre{font:500 18px/1.45 "Px",ui-monospace,monospace}
 .bar2{display:block;height:10px;background:#070918;margin-top:4px}.bar2 i{display:block;height:100%;background:var(--sky);max-width:100%}
 #cardpic{display:block;width:min(100%,420px);margin-top:20px;border:4px solid #333d86}
 #inst:empty{display:none}
+.fx .fxup{display:block;margin-top:10px;font-size:20px;color:#fff;text-shadow:2px 2px 0 #000;animation:pop .4s calc(var(--d) + .5s) both}.fx .fxup b{color:var(--gold);font-weight:600}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;}}
 </style>
 </head>
@@ -1018,16 +1019,17 @@ function rocket(px,burn=1,id){
   const c=exhaust(),f=n=>[7,7,5,5,3,3,1].slice(0,n).map((w,y)=>`<path d="M${8.5-w/2} ${26+y*1.6}h${w}v1.6h-${w}z" fill="${c[Math.min(c.length-1,y/2|0)]}"/>${w>4?`<path d="M${8.5-w/2+2} ${26+y*1.6}h${w-4}v1.6h-${w-4}z" fill="${c[0]}"/>`:''}`).join('');
   return `<svg class="rkt" width="${17*px}" height="${(burn?38:26)*px}" viewBox="0 0 17 ${burn?38:26}" shape-rendering="crispEdges" aria-hidden="true">${burn?`<g class="f1">${f(7)}</g><g class="f2">${f(5)}</g>`:''}<image href="${src('r-'+skin(id))}" width="17" height="26" style="image-rendering:pixelated"/></svg>`;
 }
-// how high each band is, in screen heights above the pad
-const ALT=[.95,1.75,3.3,6.4,1.3];
-const AIR=[[0,[255,150,84]],[.28,[226,88,104]],[.62,[134,58,140]],[1.1,[58,46,130]],[1.8,[26,28,88]],[2.7,[12,14,48]],[4,[6,7,24]],[99,[6,7,24]]];
+// one long climb per flight: every launch starts where the last one stopped. UP = screen heights per AU
+const UP=.065;
+const placeName=t=>(/belt|cloud/.test(t)?'the ':'')+t.replace('The','the');
+const AIR=[[0,[255,150,84]],[.28,[226,88,104]],[.62,[134,58,140]],[1.1,[58,46,130]],[1.8,[26,28,88]],[2.7,[12,14,48]],[4,[6,7,24]],[7.8,[14,18,44]],[12.4,[62,20,26]],[16.9,[34,26,30]],[21.5,[74,42,20]],[26,[58,44,14]],[30,[10,58,62]],[34,[14,32,92]],[37.7,[34,16,70]],[41,[10,12,40]],[43.6,[88,20,74]],[99,[104,50,16]]];
 const airAt=z=>{let i=1;while(AIR[i][0]<z)i++;const [a,A]=AIR[i-1],[b,B]=AIR[i],q=Math.max(0,Math.min(1,(z-a)/(b-a)));return A.map((v,j)=>v+(B[j]-v)*q)};
 const rocketImg={};
 const picOf=k=>{if(!rocketImg[k]){rocketImg[k]=new Image();rocketImg[k].src=src(k)}return rocketImg[k]};
 function playFx(a){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return false;
   const fx=document.getElementById('fx'),k=a.rank<0?-1:rarityOf(a.pts);
-  const land=LAND[k];
+  const land=LAND[k],now=scaled(total()),was=scaled(total()-a.pts),next=TIERS.find(x=>x[0]>now);
   const name=k<0?(a.timeout?'Out of time':'Signal lost'):k===3?'One in an Outlier!':RARITY[k][0];
   const letters=[...name].map((c,i)=>`<i style="--i:${i}">${c===' '?'&nbsp;':esc(c)}</i>`).join('');
   const d=(land+(k<0?500:60))+'ms',P0=innerWidth>720?4:3;
@@ -1038,23 +1040,25 @@ function playFx(a){
       ${k===4?`<span class="fxsub">everyone's go-to deep cut</span>`:''}
       ${a.rank>=0?`<div class="fxa">${a.fixed?`<s>${esc(a.typed)}</s> ${arrow} `:a.alias?`${esc(title(a.typed))} = `:''}${esc(title(a.text))}</div>`:''}
       <span class="fxau">+<b data-au>0</b> AU</span>
+      ${now?`<span class="fxup">${k<0?'Still at':'Now at'} <b>${now} AU</b> · ${now<60?'next stop Low orbit':k>=0&&tierOf(now)!==tierOf(was)?'you reached '+esc(placeName(tierOf(now))):next?`${next[0]-now} to ${esc(placeName(next[1]))}`:'as far as it goes'}</span>`:''}
     </div></div><div class="skip">Tap to skip</div>`;
   fx.className='fx show'+(k<0?' glitch':'');
   const cv=fx.querySelector('canvas'),wrap=fx.querySelector('.fxw'),au=fx.querySelector('[data-au]');
   cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;
-  const ship=picOf('r-'+skin()),rock=picOf('classic4_32'),C=exhaust(),cx=Math.round(W/2),R0=rng(a.pts+S.i*7+3);
-  const top=k<0?0:ALT[k]*H,far=k===3;
+  const ship=picOf('r-'+skin()),rock=picOf('classic4_32'),C=exhaust(),cx=Math.round(W/2),R0=rng((S.ids[0]||0)*7+3);
+  const z0=was*UP*H,top=a.pts*(now-was)/(a.pts||1)*UP*H,far=k===3,aloft=was>0,puffY=aloft?y1+rh/2:pad-1;
   const stars=Array.from({length:Math.round(W*H/260)},()=>({x:R0()*W,y:R0()*H,z:.25+R0()*.75,c:R0()<.12?'#ffd977':R0()<.2?'#9fd0ff':'#ffffff'}));
   const clouds=Array.from({length:9},(_,i)=>({x:R0()*W*1.2-W*.1,z:(.42+i*.13)*H,w:14+R0()*26,v:(R0()-.5)*5}));
   const cold=snowy()||S.packId==='holiday',flakes=cold?Array.from({length:Math.round(W/3)},()=>[R0()*W,R0()*H,8+R0()*16,R0()<.3?2:1]):[];
   const hill=(x,q)=>Math.round(8+q*5+Math.sin(x*.045+q*9)*5+Math.sin(x*.11+q*4)*2.5);
-  const P=[],R=[],cracks=[],ev=[];let flash=0,shake=0,t0=performance.now(),last=t0,cam=0,done=0;
+  const P=[],R=[],cracks=[],ev=[];let flash=0,shake=0,t0=performance.now(),last=t0,cam=z0,done=0;
   const at=(ms,f)=>ev.push([ms,f]);
   const puff=(x,y,n,cols,sp,o={})=>{for(let i=0;i<n;i++){const an=o.dir!=null?o.dir+rnd(-.5,.5)*(o.arc??1):Math.random()*Math.PI*2,v=rnd(.25,1)*sp;P.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,life:0,max:rnd(.5,1.1)*(o.life||1),s:Math.random()<.4?1:o.size||2,c:cols[i%cols.length],gr:o.gr||0,dr:o.dr??1.5,star:o.star})}};
   const ring=(c,sp)=>R.push({c,sp,r:rw*.7,life:0});
   const smoke=['#ffffff','#e6dff2','#b9aecb','#8a7fa6'];
   // what happens on the way
   if(k<0){at(80,()=>{shake=3});at(620,()=>{shake=2})}
+  else if(aloft){[0,160,320,480].forEach((m,i)=>at(m,()=>{shake=.6+i*.2;puff(cx,puffY,8+i*4,smoke,30+i*10,{dir:Math.PI/2,arc:1.6,life:.9})}));at(WARM,()=>{shake=2;puff(cx,puffY,40,smoke,80,{dir:Math.PI/2,arc:2.2,life:1.1})})}
   else{[0,160,320,480].forEach((m,i)=>at(m,()=>{shake=1+i*.3;puff(cx,pad-1,16+i*6,smoke,45+i*14,{dr:2.2,life:1.4,size:3})}));at(WARM,()=>{shake=3;puff(cx,pad-1,60,smoke,95,{dr:2.6,life:1.5,size:3})});at(WARM+220,()=>puff(cx,pad-1,40,smoke,70,{dr:2.4,life:1.5,size:3}))}
   if(k===0)at(land,()=>puff(cx,y1+rh/2,16,smoke,30,{gr:20}));
   if(k===1)at(land,()=>{ring('#8fd3ff',95);puff(cx,y1,46,['#8fd3ff','#ffffff','#4aa9f5'],85,{gr:30});shake=3});
@@ -1072,9 +1076,12 @@ function playFx(a){
     while(ev.length&&ev[0][0]<=t)ev.shift()[1]();
     // height flown: slow lift-off, then a long pull. Past the top it drifts, or sinks once the tank is dry
     const p=k<0?0:Math.max(0,Math.min(1,(t-WARM)/(land-WARM))),q=p*p*(3-2*p),over=Math.max(0,t-land)/1000;
-    const z=k<0?H*4:top*q+(k===0?-Math.min(9,over*over*7):k===4?-Math.min(16,over*over*10):over*(far?H*.55:7));
+    const z=k<0?(aloft?z0:H*4):z0+top*q+(k===0?-Math.min(9,over*over*7):k===4?-Math.min(16,over*over*10):Math.min(16,over*7));
     const lift=Math.min(1,z/(H*.75)),ry=k<0?y0:y0+(y1-y0)*(lift*lift*(3-2*lift))+(over&&k!==0&&k!==4?Math.sin(t/240)*1.4:0);
-    const v=dt&&k>=0?(z-cam)/dt:0,move=k<0?0:z-cam;cam=z;
+    const rush=far&&over?H*.55:0,v=dt&&k>=0?(z-cam)/dt+rush:0,move=k<0?0:z-cam+rush*dt;
+    // a ring for every place passed on the way
+    if(k>=0)TIERS.forEach(([m])=>{const h=m*UP*H;if(m&&cam<h&&z>=h){ring('#ffc861',110);puff(cx,ry,14,['#ffc861','#fff4c2'],60)}});
+    cam=z;
     const Y=a=>ry+rh/2+z-a;  // screen row of a height above the pad
     // air: sunset at the pad, black up top, with an ordered dither between the steps
     for(let y=0;y<H;y+=1){const c=airAt(Math.max(0,(Y(0)-y)/H));g.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;g.fillRect(0,y,W,1)}
@@ -1084,8 +1091,10 @@ function playFx(a){
     stars.forEach(o=>{o.y+=move*o.z*.5;if(o.y>H){o.y-=H+6;o.x=Math.random()*W}const l=Math.min(H*.3,Math.max(1,v*o.z*.03));g.globalAlpha=Math.min(1,(sa+Math.max(0,.4-o.y/H)*.6)*o.z);g.fillStyle=far&&v>H?['#fff4c2','#ffd977','#ffffff'][o.x*7%3|0]:k===2&&v>H*.8?['#e0d0ff','#c9a7ff','#ffffff'][o.x*7%3|0]:o.c;g.fillRect(o.x|0,(o.y-l)|0,1,Math.ceil(l))});g.globalAlpha=1;
     // clouds
     clouds.forEach(o=>{const y=Y(o.z)|0,x=(o.x+o.v*t/1000)|0,w=o.w|0;if(y<-12||y>H+12)return;g.fillStyle='#f3b7b0';g.fillRect(x,y,w,4);g.fillStyle='#ffe3d6';g.fillRect(x+3,y-3,w*.55,4);g.fillRect(x+w*.35,y-5,w*.34,5);g.fillRect(x+1,y-1,w-3,3)});
-    // height lines
-    if(k>=0){g.font='8px PxBig,monospace';g.textBaseline='bottom';[0,1,2,3].forEach(i=>{const y=Y(ALT[i]*H-(i===k?0:0))|0;if(y<-2||y>H+12)return;const on=z>=ALT[i]*H-1;g.fillStyle=on?['#ffffff','#8fd3ff','#c9a7ff','#ffc861'][i]:'#ffffff80';for(let x=0;x<W;x+=6)if(Math.abs(x-cx)>rw*.8)g.fillRect(x,y,3,1);g.fillText(RARITY[i][1]+' AU',4,y-2)})}
+    // height marks: a tick every 10 AU, and a line with a name for every place
+    if(k>=0){g.font='8px PxBig,monospace';g.textBaseline='bottom';const u=UP*H,lo=Math.max(1,Math.floor((z-H)/u/10)),hi=Math.ceil((z+H)/u/10);
+      for(let n=lo;n<=hi&&n<=70;n++){const y=Y(n*10*u)|0;if(y<-2||y>H+12||TIERS.some(x=>x[0]===n*10))continue;g.fillStyle=z>=n*10*u-1?'#ffffffb0':'#ffffff50';g.fillRect(0,y,8,1);g.fillRect(W-8,y,8,1);g.fillText(n*10,4,y-1)}
+      TIERS.forEach(([m,nm])=>{const y=Y(m*u)|0;if(!m||y<-2||y>H+12)return;g.fillStyle=z>=m*u-1?'#ffc861':'#ffffffa0';for(let x=0;x<W;x+=6)if(Math.abs(x-cx)>rw*.8)g.fillRect(x,y,3,1);g.fillText(nm,4,y-2)})}
     // ground, tower and pad
     const gy=Y(0)|0;if(gy<H+40){for(let x=0;x<W;x++){g.fillStyle='#7a2f5e';const h=hill(x,1.6);g.fillRect(x,gy-h,1,h+H);if(cold){g.fillStyle='#dfe6ff';g.fillRect(x,gy-h,1,3)}g.fillStyle='#3d1846';const h2=hill(x+40,0)-6;g.fillRect(x,gy-h2,1,h2+H);if(cold){g.fillStyle='#ffffff';g.fillRect(x,gy-h2,1,2)}}
       g.fillStyle=cold?'#c9d3f2':'#150a24';g.fillRect(0,gy+3,W,H);g.fillStyle='#5a5480';g.fillRect(cx-rw,gy,rw*2,3);g.fillStyle='#8d86b8';g.fillRect(cx-rw,gy,rw*2,1);
@@ -1097,7 +1106,7 @@ function playFx(a){
     const dry=(k===0||k===4)&&t>land,sway=k===4&&t>land?Math.sin((t-land)/70)*Math.max(0,3-over*3):Math.sin(t/130)*Math.min(1,v/H)*1.2,rx=cx+sway;
     if(k>=0&&!dry&&t>60){const n=far?5:3;for(let i=0;i<n;i++)P.push({x:rx+rnd(-3,3)*s,y:ry+rh/2+rnd(0,6)*s,vx:rnd(-9,9),vy:rnd(20,60)+Math.min(v*.45,H*1.2),life:0,max:rnd(.25,.7),s:Math.random()<.5?1:2,c:C[Math.floor(rnd(0,C.length))],gr:0,dr:.6})}
     else if(dry&&Math.random()<.5)P.push({x:rx+rnd(-2,2)*s,y:ry+rh/2,vx:rnd(-6,6),vy:rnd(4,16),life:0,max:rnd(.4,.9),s:2,c:smoke[2+(Math.random()*2|0)],gr:-20,dr:1});
-    for(let i=P.length-1;i>=0;i--){const o=P[i];o.life+=dt;if(o.life>=o.max){P.splice(i,1);continue}const f=Math.max(0,1-o.dr*dt);o.vx*=f;o.vy=o.vy*f+o.gr*dt;o.x+=o.vx*dt;o.y+=o.vy*dt+(o.y>ry+rh*.4&&t<land?move*.35:0);g.globalAlpha=o.life>o.max*.6?.55:1;g.fillStyle=o.c;if(o.star&&o.life*6%1<.6){g.fillRect(o.x-1|0,o.y|0,3,1);g.fillRect(o.x|0,o.y-1|0,1,3)}else g.fillRect(o.x|0,o.y|0,o.s,o.s)}g.globalAlpha=1;
+    for(let i=P.length-1;i>=0;i--){const o=P[i];o.life+=dt;if(o.life>=o.max){P.splice(i,1);continue}const f=Math.max(0,1-o.dr*dt);o.vx*=f;o.vy=o.vy*f+o.gr*dt;o.x+=o.vx*dt;o.y+=o.vy*dt+(o.y>ry+rh*.4&&t<land?Math.min(move,H*.2)*.35:0);g.globalAlpha=o.life>o.max*.6?.55:1;g.fillStyle=o.c;if(o.star&&o.life*6%1<.6){g.fillRect(o.x-1|0,o.y|0,3,1);g.fillRect(o.x|0,o.y-1|0,1,3)}else g.fillRect(o.x|0,o.y|0,o.s,o.s)}g.globalAlpha=1;
     // the rocket and its flame
     const X=Math.round(rx-rw/2),YY=Math.round(ry-rh/2);
     if(k>=0&&!dry&&t>60){const n=(t/60|0)%2?7:5;[7,7,5,5,3,3,1].slice(0,Math.min(7,n+(v>H?2:0))).forEach((w,i)=>{g.fillStyle=C[Math.min(C.length-1,i/2|0)];g.fillRect(X+(8.5-w/2)*s|0,YY+rh+i*2*s-s,w*s,2*s);if(w>4){g.fillStyle=C[0];g.fillRect(X+(8.5-w/2+2)*s|0,YY+rh+i*2*s-s,(w-4)*s,2*s)}})}
