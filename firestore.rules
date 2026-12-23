@@ -85,5 +85,71 @@ service cloud.firestore {
         allow delete: if member() && (me() == was().by || me() == group().by);
       }
     }
+    // Online Supernova rooms. The 6-character code is the invite. Rooms can't be listed, so nobody can browse them.
+    // Every change adds 1 to n: when two players write at once, only the first counts.
+    match /rooms/{code} {
+      function me() { return request.auth.uid; }
+      function was() { return resource.data; }
+      function now() { return request.resource.data; }
+      function ms() { return request.time.toMillis(); }
+      function only(k) { return now().diff(was()).affectedKeys().hasOnly(k.concat(['n', 'at'])); }
+      function mine(m) { return now()[m].diff(was()[m]).affectedKeys().hasOnly([me()]); }
+      function step() { return now().n == was().n + 1 && now().at == request.time; }
+      function named(m) { return m[me()] is string && m[me()].matches('[A-Za-z0-9][A-Za-z0-9 _.-]{1,14}[A-Za-z0-9]'); }
+      function join() {
+        return only(['u', 'nm', 'hp']) && was().u.size() < 10 && !(me() in was().u) && !(me() in was().out)
+          && now().u == was().u.concat([me()]) && mine('nm') && named(now().nm) && mine('hp') && now().hp[me()] in [0, -1];
+      }
+      // someone goes: they leave, or the player who made the room removes them
+      function gone(who) {
+        return now().u == was().u.removeAll([who]) && (now().by == was().by || !(was().by in now().u)) && now().by in now().u && now().turn in now().u.concat([''])
+          && now().nm.diff(was().nm).affectedKeys().hasOnly([who]) && now().hp.diff(was().hp).affectedKeys().hasOnly([who])
+          && now().ph in [was().ph, 'win'];
+      }
+      function leave() { return only(['u', 'nm', 'hp', 'by', 'turn', 'ph', 'w']) && me() in was().u && gone(me()); }
+      function kick() {
+        return only(['u', 'nm', 'hp', 'turn', 'ph', 'w', 'out']) && me() == was().by && now().out.size() == was().out.size() + 1
+          && now().out.size() <= 50 && now().out[now().out.size() - 1] != me() && gone(now().out[now().out.size() - 1]);
+      }
+      // between games anyone can clear out a player who vanished. They can join again with the code.
+      function tidy() {
+        return was().ph == 'win' && now().ph == 'win' && only(['u', 'nm', 'hp', 'by', 'turn', 'w']) && me() in now().u
+          && now().u.size() == was().u.size() - 1 && gone(was().u.removeAll(now().u)[0]);
+      }
+      function fuse(lo, hi) { return now().fuse is int && now().fuse >= ms() + lo && now().fuse <= ms() + hi; }
+      function cat() { return now().cat is int && now().cat >= 0 && now().cat < 5000 && now().cats is list && now().cats.size() <= 80 && now().said == [] && now().who == ''; }
+      function start() {
+        return was().ph in ['lobby', 'win'] && now().ph == 'play' && only(['ph', 'hp', 'turn', 'cat', 'cats', 'said', 'who', 'fuse', 'w'])
+          && now().u.size() > 1 && now().hp.keys().hasOnly(now().u) && now().hp.size() == now().u.size()
+          && now().turn in now().u && fuse(5000, 40000) && cat();
+      }
+      // only the player holding the star can answer, and only before it blows
+      function answer() {
+        return was().ph == 'play' && me() == was().turn && ms() < was().fuse + 1500 && only(['said', 'who', 'turn', 'fuse'])
+          && now().who == me() && now().turn in was().u && now().turn != me() && was().hp[now().turn] > 0
+          && now().said.size() == was().said.size() + 1 && now().said.hasAll(was().said) && now().said[was().said.size()] is int
+          && !(now().said[was().said.size()] in was().said)
+          && (now().fuse == was().fuse || (now().fuse > was().fuse && fuse(0, 9000)));
+      }
+      // it can't blow early, and only the player holding it loses a life
+      function pop() {
+        return was().ph == 'play' && now().ph == 'pop' && ms() >= was().fuse && only(['ph', 'hp'])
+          && now().hp.diff(was().hp).affectedKeys().hasOnly([was().turn]) && now().hp[was().turn] == was().hp[was().turn] - 1;
+      }
+      function round() {
+        return was().ph == 'pop' && ms() >= was().at.toMillis() + 1500
+          && ((now().ph == 'win' && only(['ph', 'w']) && (now().w == '' || was().hp[now().w] > 0))
+            || (now().ph == 'play' && only(['ph', 'turn', 'cat', 'cats', 'said', 'who', 'fuse']) && was().hp[now().turn] > 0 && fuse(5000, 40000) && cat()));
+      }
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && code.matches('[A-HJ-NP-Z2-9]{6}')
+        && now().keys().hasOnly(['by', 'at', 'n', 'ph', 'u', 'nm', 'hp', 'out', 'turn', 'cat', 'cats', 'said', 'who', 'fuse', 'w'])
+        && now().keys().hasAll(['by', 'at', 'n', 'ph', 'u', 'nm', 'hp', 'out', 'turn', 'cat', 'cats', 'said', 'who', 'fuse', 'w'])
+        && now().by == me() && now().at == request.time && now().n == 0 && now().ph == 'lobby' && now().u == [me()]
+        && now().nm.keys().hasOnly([me()]) && named(now().nm) && now().hp.keys().hasOnly([me()]) && now().hp[me()] == 0
+        && now().out == [] && now().turn == '' && now().cat == 0 && now().cats == [] && now().said == [] && now().who == '' && now().fuse == 0 && now().w == '';
+      allow update: if request.auth != null && step() && (join() || leave() || (me() in was().u && (answer() || pop() || round() || start() || kick() || tidy())));
+      allow delete: if request.auth != null && was().u == [me()];
+    }
   }
 }

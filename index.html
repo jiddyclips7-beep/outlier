@@ -473,6 +473,13 @@ pre{font:500 18px/1.45 "Px",ui-monospace,monospace}
 @media(max-width:720px){.hud>div,.deck{background:#0a0e24}}
 @media(max-height:820px){.deck{margin-top:18px}.deck .pl{display:none}.deck.reveal{padding-top:16px;padding-bottom:18px}.reveal .got{margin-top:10px}.reveal .row{margin-top:14px}}
 @media(max-width:380px){.hud .hm small{display:none}.hud{gap:6px}.deck{margin-top:12px}.deck.reveal{padding-top:10px;padding-bottom:12px}.deck.reveal .q{margin-bottom:0}.deck.reveal .row{margin-top:8px}}
+/* ---------- online Supernova ---------- */
+.room{max-width:820px;margin-inline:auto;font-size:19px}.room h3{margin:26px 0 8px;font-size:15px}.room .star+p,.room .hold{margin:64px 0 0;font-size:21px}.room .hold b{color:var(--gold)}.room .prompt{margin-top:8px}
+.room.mine .hold{color:#210a03;background:var(--hot);width:fit-content;margin-inline:auto;padding:6px 20px;box-shadow:0 0 0 4px #3d0d12;font-family:var(--disp);font-size:17px}
+.room .msg{margin-inline:auto}.room .nf{display:grid;gap:12px;justify-items:center;margin:14px auto;max-width:420px}.room .nf input,.on .nf input{width:100%;box-sizing:border-box}.room .players small{font-size:.85em;opacity:.85}.room .code{font-size:26px}
+.room button:disabled,.room .off{opacity:.5}.room button:disabled{cursor:default}.on .nf{display:grid;gap:10px;justify-items:start;margin:14px 0 20px}
+.room.play{padding-top:16px!important}.room.play .star{width:112px;height:112px;margin:0 auto}.room.play .hold{margin-top:14px}.room.play .prompt{margin-bottom:16px}.room.play .players{margin:16px 0 8px}
+@media(max-width:720px){.room.play{padding-top:4px!important}.room.play .star{width:72px;height:72px}.room.play .hold{margin-top:8px}}
 /* ---------- side menu and home ---------- */
 header{display:flex;align-items:center;gap:18px;padding:16px 16px 6px}
 header h1{font-size:17px;min-width:0}header h1[hidden]{display:none}
@@ -1368,7 +1375,7 @@ function vHangar(){
 const CLOUD={key:'AIzaSyA8qTafcb-5qtlenpzY9hFlupmLFx7Hqt0',project:'outlier-9c220',site:'https://playoutlier.github.io/outlier/'};
 const canCloud=()=>!!(CLOUD.key&&CLOUD.project)&&!window.claude;
 const acct=()=>LS.get('acct',null);
-const LOCAL_ONLY=/^outlier\.(acct|dev|sound|relaxed|seen|urecent|vs|asks|ginv|ggq|prog\..*)$/;
+const LOCAL_ONLY=/^outlier\.(acct|dev|sound|relaxed|seen|urecent|vs|asks|ginv|ggq|room|rinv|prog\..*)$/;
 let idTok=null,cloudT=0,cloudMsg='',cloudBusy=null;
 const ERR={EMAIL_EXISTS:'That email already has an account. Log in instead.',INVALID_LOGIN_CREDENTIALS:'That email and password don\'t match.',INVALID_PASSWORD:'That email and password don\'t match.',EMAIL_NOT_FOUND:'That email and password don\'t match.',INVALID_EMAIL:'That doesn\'t look like an email address.',MISSING_PASSWORD:'Type a password.',WEAK_PASSWORD:'Use a password with at least 6 characters.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes and try again.',USER_DISABLED:'This account has been turned off.',TOKEN_EXPIRED:'Please log in again.',USER_NOT_FOUND:'Please log in again.',INVALID_REFRESH_TOKEN:'Please log in again.',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'For safety, log out, log in again, then delete.',OPERATION_NOT_ALLOWED:'Email login is not switched on in Firebase yet.'};
 async function hit(url,body,opt={}){
@@ -1417,7 +1424,7 @@ async function syncNow(){
   })().catch(e=>{cloudMsg=e.message;if(['TOKEN_EXPIRED','USER_NOT_FOUND','INVALID_REFRESH_TOKEN','USER_DISABLED'].includes(e.code)){idTok=null;try{localStorage.removeItem('outlier.acct')}catch{}}throw e}).finally(()=>{cloudBusy=null;chrome()});
 }
 function cloudSoon(){chrome();if(!canCloud()||!acct())return;clearTimeout(cloudT);cloudT=setTimeout(()=>syncNow().catch(()=>{}),1200)}
-function wipeLocal(){saveKeys().concat(['acct']).forEach(k=>localStorage.removeItem('outlier.'+k));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k.startsWith('outlier.prog.'))localStorage.removeItem(k)}LS.set('dev',DEV);idTok=null;lookC=null}
+function wipeLocal(){saveKeys().concat(['acct','room','rinv']).forEach(k=>localStorage.removeItem('outlier.'+k));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k.startsWith('outlier.prog.'))localStorage.removeItem(k)}LS.set('dev',DEV);idTok=null;lookC=null}
 async function acctSubmit(f){
   if(S.busy)return;const email=f.email.value.trim(),password=f.password?.value||'';S.email=email;
   const mode=S.am||'login';S.busy=1;S.amsg='';S.ok='';const b=f.querySelector('.go');b.disabled=true;b.textContent='One moment…';
@@ -1428,7 +1435,7 @@ async function acctSubmit(f){
       LS.set('acct',{uid:j.localId,email:j.email||email,rt:j.refreshToken});idTok={t:j.idToken,till:Date.now()+50*60e3};
       let ok=mode==='new'?'Your account is ready, and your progress is in it.':'Welcome back. Your progress is here.';
       try{await syncNow()}catch(e){ok='You\'re logged in, but saving didn\'t work yet: '+e.message}
-      S=LS.get('ginv','')?{screen:'leaderboard'}:{screen:'account',ok};
+      const ri=LS.get('rinv','');localStorage.removeItem('outlier.rinv');S=GCODE.test(ri)?{screen:'room',code:ri}:LS.get('ginv','')?{screen:'leaderboard'}:{screen:'account',ok};
     }
   }catch(e){
     if(mode==='reset'&&e.code==='EMAIL_NOT_FOUND')S={screen:'account',am:'login',email,ok:'If that email has an account, a reset link is on its way. Check spam too.'};
@@ -1443,7 +1450,7 @@ async function acctAct(a){
     if(a==='async'){await syncNow();S.ok='Everything is saved.'}
     if(a==='aout'){clearTimeout(cloudT);if(cloudBusy)await cloudBusy.catch(()=>{});await syncNow();wipeLocal();S={screen:'account',am:'login',ok:'Logged out. Your progress is safe in your account.'}}
     if(a==='adel'){if(!S.sure){S.sure=1;S.busy=0;return render()}
-      clearTimeout(cloudT);if(cloudBusy)await cloudBusy.catch(()=>{});await quitGroups().catch(e=>{if(e.status!==403)throw e});const t=await token(),h={Authorization:'Bearer '+t};await hit(fsUrl('/board/'+acct().uid),null,{method:'DELETE',headers:h}).catch(e=>{if(e.status!==404&&e.status!==403)throw e});await hit(docUrl(),null,{method:'DELETE',headers:h});await hit(idUrl('delete'),{idToken:t});
+      clearTimeout(cloudT);if(cloudBusy)await cloudBusy.catch(()=>{});await quitGroups().catch(e=>{if(e.status!==403)throw e});await quitRoom().catch(()=>{});const t=await token(),h={Authorization:'Bearer '+t};await hit(fsUrl('/board/'+acct().uid),null,{method:'DELETE',headers:h}).catch(e=>{if(e.status!==404&&e.status!==403)throw e});await hit(docUrl(),null,{method:'DELETE',headers:h});await hit(idUrl('delete'),{idToken:t});
       localStorage.removeItem('outlier.acct');idTok=null;S={screen:'account',am:'new',ok:'Your account and its saved copy are deleted. Your progress is still in this browser.'}}
   }catch(e){S.amsg=a==='aout'?'Not logged out, because your latest progress couldn\'t be saved: '+e.message:e.message}
   S.busy=0;render();say(S.amsg||S.ok||'');
@@ -2053,7 +2060,7 @@ function vHow(){
   <div class="how">${B.map(([k,s])=>`<div>${chip(k)}<span><b class="t${k}">${RARITY[k][0]}</b><span class="dim">${s}</span></span><strong class="t${k}">${RARITY[k][1]}</strong></div>`).join('')}</div>
   <div class="tips"><div><h3>Three tries</h3><p>If an answer isn't on the chart, try again. Small typos get corrected, and you see what they were corrected to.</p></div>
   <div><h3>One flight a day</h3><p>Everyone gets the same seven prompts, and a new set lands at midnight. A perfect flight is 700 AU.</p></div>
-  <div><h3>Then keep going</h3><p>Unlimited never runs out, packs stick to one subject, and Supernova is hot potato for a room full of friends.</p></div><div id="inst">${instHtml()}</div></div>
+  <div><h3>Then keep going</h3><p>Unlimited never runs out, packs stick to one subject, and Supernova is hot potato with friends, on one device or online.</p></div><div id="inst">${instHtml()}</div></div>
   <button class="go xl" data-act="daily">Launch today's flight</button>
   <p class="dim small">${LIVE.length} prompts and ${LIVE.reduce((a,p)=>a+p.ans.length,0).toLocaleString()} answers on the chart. Your progress stays in this browser unless you log in.</p></section>`;
 }
@@ -2093,11 +2100,12 @@ function partyPop(){
 }
 function vParty(){
   if(!S.ph||S.ph==='setup'){
-    S.names=S.names||['Player 1','Player 2','Player 3'];
+    S.names=S.names||['Player 1','Player 2','Player 3'];const pt=S.pt||(canCloud()&&acct()?'on':'one');
     return `<section class="card nova"><div class="star" aria-hidden="true"></div><div><h2 class="ttl">Supernova</h2>
     <p style="font-size:18px;margin:0">Name an answer, pass the star, don't be holding it when it blows. The fuse is hidden. ${LIVES} lives each.</p>
+    <div class="tabs" role="group" aria-label="How to play">${[['ptone','One device'],['pton','Online']].map(([k,t])=>`<button class="ghost" data-act="${k}" aria-pressed="${(k==='pton')===(pt==='on')}">${t}</button>`).join('')}</div>${pt==='on'?rSetup()+'</div></section>':`
     <div class="pnames">${S.names.map((n,k)=>`<div class="row"><input type="text" id="pn-${k}" value="${esc(n)}" maxlength="20" aria-label="Player ${k+1} name">${S.names.length>2?`<button class="ghost x" data-pdel="${k}" aria-label="Remove ${esc(n)}">×</button>`:''}</div>`).join('')}</div>
-    <div class="row"><button class="go xl" data-act="pstart">Light the star</button>${S.names.length<10?'<button class="ghost" data-act="padd">Add player</button>':''}<span class="msg">${esc(S.pmsg||'')}</span></div></div></section>`;
+    <div class="row"><button class="go xl" data-act="pstart">Light the star</button>${S.names.length<10?'<button class="ghost" data-act="padd">Add player</button>':''}<span class="msg">${esc(S.pmsg||'')}</span></div></div></section>`}`;
   }
   const chips=`<div class="players">${S.players.map((pl,i)=>`<span class="${pl.lives<=0?'out':i===S.turn&&S.ph==='play'?'now':''}">${esc(pl.n)} <span aria-hidden="true">${'●'.repeat(Math.max(0,pl.lives))}${'○'.repeat(LIVES-Math.max(0,pl.lives))}</span><span class="sr-only">, ${Math.max(0,pl.lives)} of ${LIVES} lives</span></span>`).join('')}</div>`;
   const p=PROMPTS[S.cat];
@@ -2114,6 +2122,179 @@ function vParty(){
     ${S.used.length?`<div class="used"><span>${S.used.length} said this round:</span>${S.used.slice(-12).map(i=>`<span>${esc(title(p.ans[i][0]))}</span>`).join('')}</div>`:''}
   </section>`;
 }
+// ---------- online Supernova ----------
+// rooms/{code} holds the whole game: {by, at, n, ph, u: player ids, nm: names, hp: lives, out: removed ids, turn, cat, cats, said, who, fuse, w}.
+// Everyone watches it live. n goes up by 1 on every change, so when two devices write at once the rules keep only the first.
+// hp: 0 is out, -1 is waiting for the next game. fuse is when the star blows, in server time.
+const RMAX=10,RLAG=900;
+let RM=null,rLib=null,rTry=0;
+const rMine=()=>obj(LS.get('room')),rUid=()=>acct()?.uid,rNow=()=>Date.now()-(RM?.skew??0);
+const rName=(d,id)=>{const n=String(d.nm?.[id]||'');return n&&!nameBad(n)?n:'Pilot'};
+const rLive=(d,u=d.u,hp=d.hp)=>u.filter(i=>hp[i]>0);
+const rNext=(d,from,hp=d.hp)=>{const k=d.u.indexOf(from);for(let j=1;j<=d.u.length;j++){const i=d.u[(k+j)%d.u.length];if(i!==from&&hp[i]>0)return i}return ''};
+const rFuse=()=>Math.round(rNow()+FUSE_MIN+Math.random()*(FUSE_MAX-FUSE_MIN));
+const rCat=used=>{const all=LIVE.filter(p=>inSeason(p.id)).map(p=>p.id);let u=used.length>=60?[]:used,left=all.filter(i=>!u.includes(i));if(!left.length){u=[];left=all}const cat=left[Math.floor(Math.random()*left.length)];return {cat,cats:[...u,cat],said:[],who:''}};
+const rErr=e=>/permission/.test(e?.code||'')?'Online rooms aren\'t switched on yet. Check back soon.':e?.code==='unavailable'?'Can\'t reach the server. Check your connection.':e?.code||!e?.message?'Something went wrong. Try again in a minute.':e.message;
+async function rApi(){
+  const uid=rUid();if(rLib?.uid===uid)return rLib;
+  await token();let m;try{m=await import('./live.js'+(rTry?'?'+rTry:''))}catch{rTry++;throw new Error('Can\'t load online rooms. Check your connection and try again.')}
+  rLib?.close();return rLib=m.open({key:CLOUD.key,project:CLOUD.project,uid,token:f=>{if(f)idTok=null;return token()}});
+}
+function rClose(){if(!RM)return;RM.stop?.();clearTimeout(RM.off);RM=null}
+function openRoom(code){rClose();if(!acct())LS.set('rinv',code);S={screen:'room',code};render()}
+// start watching the room on screen
+async function rWatch(code){
+  const me=RM={code,skew:null,d:null,uid:rUid()};
+  try{
+    const api=await rApi();if(RM!==me)return;me.api=api;
+    me.stop=api.watch(code,s=>{if(RM===me)rGot(me,s)},e=>{if(RM===me){me.err=rErr(e);render()}});
+  }catch(e){if(RM===me){me.err=rErr(e);render()}}
+}
+function rGot(me,s){
+  clearTimeout(me.off);const net=t=>{const e=document.getElementById('rnet');if(e)e.textContent=t};
+  if(s.cached)me.off=setTimeout(()=>{if(RM===me){if(me.d)net('Lost the connection. Trying again…');else{me.err='Can\'t reach the server. Check your connection.';render()}}},me.d?1500:9000);else net('');
+  if(s.pending||(s.cached&&!s.ok))return;
+  if(!s.ok){me.gone=1;me.d=null;if(rMine().c===me.code)localStorage.removeItem('outlier.room');return render()}
+  const o=s.d,at=o.at?.toMillis?.()||Date.now(),was=me.d;
+  if(was&&o.n===was.n)return;
+  const lag=Date.now()-at;if(!s.cached)me.skew=me.skew==null?lag:Math.min(me.skew,lag);
+  const d=me.d={...o,at,u:o.u||[],nm:obj(o.nm),hp:obj(o.hp),out:o.out||[],cats:o.cats||[],said:o.said||[]};
+  if(!d.u.includes(me.uid)){if(was?.u.includes(me.uid)){localStorage.removeItem('outlier.room');me.out=1}return rAgain()}
+  LS.set('room',{c:me.code,at:Date.now()});
+  rShow(was,d);
+}
+// what just happened, said and shown
+function rShow(was,d){
+  const id=RM.uid,you=i=>i===id,N=i=>you(i)?'You':rName(d,i),p=PROMPTS[d.cat];
+  if(was&&d.ph==='play'){
+    if(was.ph!=='play'||was.cat!==d.cat){S.msg='';S.fix='';say(`${p?p.q+'. ':''}${you(d.turn)?'You are':rName(d,d.turn)+' is'} holding the star.`)}
+    else if(d.said.length>was.said.length){beep(10);if(!you(d.who))S.fix='';say(`${N(d.who)} said ${p?title(p.ans[d.said.at(-1)]?.[0]||''):''}. ${you(d.turn)?'You have the star!':rName(d,d.turn)+' has the star.'}`)}
+    if(you(d.turn)&&(was.turn!==id||was.ph!=='play')){S.msg='';try{navigator.vibrate?.(60)}catch{}}
+  }
+  if(was&&d.ph==='pop'&&was.ph!=='pop'){beep(0);say(`Supernova! ${N(d.turn)} ${d.hp[d.turn]>0?(you(d.turn)?'lose':'loses')+' a life':you(d.turn)?'are out':'is out'}.`)}
+  if(was&&d.ph==='win'&&was.ph!=='win'){beep(100);say(`${N(d.w)} ${you(d.w)?'win':'wins'}!`)}
+  // same round: change the parts around the answer box, so what you're typing stays put
+  if(was&&d.ph==='play'&&was.ph==='play'&&was.cat===d.cat&&document.getElementById('rtop'))return rPaint();
+  if(S.screen==='room')rAgain();
+}
+// draw the page again without losing a name being typed
+function rAgain(){const i=document.getElementById('rn'),v=i?.value,f=document.activeElement===i;render();const j=document.getElementById('rn');if(i&&j){j.value=v;if(f)j.focus()}}
+async function rWrite(c){
+  const me=RM,d=me?.d;if(!d||me.busy)return false;me.busy=1;
+  try{await me.api.write(me.code,{...c,n:d.n+1});return true}catch(e){me.last=e;return false}finally{me.busy=0;me.wait=Date.now()+500}
+}
+// join, leave and start again if someone else changed the room in the same moment
+async function rDo(fn){
+  const me=RM;for(let k=0;k<9&&RM===me&&me.d;k++){const c=fn(me.d);if(!c)return true;if(await rWrite(c))return true;await new Promise(r=>setTimeout(r,150+Math.random()*350))}
+  if(RM===me)throw new Error(me.last?.code==='permission-denied'?'That didn\'t work. The room may have changed.':rErr(me.last));
+}
+function rGone(d,id){
+  const u=d.u.filter(i=>i!==id),nm={...d.nm},hp={...d.hp};delete nm[id];delete hp[id];const c={u,nm,hp};
+  if(d.by===id)c.by=u[0];
+  const on=rLive(d,u,hp);
+  if(d.ph==='play'&&on.length<2){c.ph='win';c.w=on[0]||''}
+  if(d.turn===id)c.turn=rNext(d,id,hp)||u[0];
+  if(d.w===id)c.w='';
+  return c;
+}
+async function rLeave(code){
+  const api=await rApi(),own=RM?.code===code;
+  if(!own){rClose();const me=RM={code,uid:rUid(),api,skew:0,keep:1};
+    await new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('Can\'t reach the server. Check your connection.')),8000);me.stop=api.watch(code,s=>{if(s.pending||s.cached)return;clearTimeout(t);me.d=s.ok?{...s.d,at:0}:null;res()},e=>{clearTimeout(t);rej(e)})})}
+  try{const d=RM.d;if(d?.u.includes(RM.uid)){if(d.u.length===1)await api.drop(code);else await rDo(d=>d.u.includes(RM.uid)?rGone(d,RM.uid):null)}localStorage.removeItem('outlier.room')}finally{rClose()}
+}
+async function quitRoom(){const c=rMine().c;if(c)await rLeave(c)}
+async function rMake(){
+  await quitRoom().catch(()=>{});const api=await rApi(),id=rUid();
+  for(let n=0;;n++){
+    const code=[...crypto.getRandomValues(new Uint8Array(6))].map(b=>GCHARS[b%32]).join('');if(nameBad(code))continue;
+    try{await api.make(code,{by:id,n:0,ph:'lobby',u:[id],nm:{[id]:pilotName()},hp:{[id]:0},out:[],turn:'',cat:0,cats:[],said:[],who:'',fuse:0,w:''});return code}catch(e){if(n>1)throw e}
+  }
+}
+const rJoin=()=>rDo(d=>{const id=RM.uid,n=pilotName();if(d.u.includes(id))return null;if(d.out.includes(id))throw new Error('You can\'t join this room.');if(d.u.length>=RMAX)throw new Error(`That room is full. Rooms hold ${RMAX} players.`);
+  if(d.u.some(i=>rName(d,i).toLowerCase()===n.toLowerCase()))throw new Error('Someone in the room already has that name. Pick another.');
+  return {u:[...d.u,id],nm:{...d.nm,[id]:n},hp:{...d.hp,[id]:d.ph==='play'||d.ph==='pop'?-1:0}}});
+const rStart=()=>rDo(d=>d.ph!=='lobby'&&d.ph!=='win'?null:d.u.length<2?(()=>{throw new Error('You need at least two players.')})():{ph:'play',hp:Object.fromEntries(d.u.map(i=>[i,LIVES])),turn:d.u[Math.floor(Math.random()*d.u.length)],...rCat(d.cats),fuse:rFuse(),w:''});
+// the star: the holder's device blows it, and the others step in one by one if that device has gone quiet
+setInterval(()=>{
+  const me=RM,d=me?.d;if(S.screen!=='room'||!d||me.busy||Date.now()<(me.wait||0)||!d.u.includes(me.uid))return;
+  const n=d.u.length,late=((d.u.indexOf(me.uid)-d.u.indexOf(d.turn)+n)%n)*RLAG,t=rNow();
+  if(d.ph==='play'&&t>=d.fuse+late)rWrite({ph:'pop',hp:{...d.hp,[d.turn]:d.hp[d.turn]-1}});
+  else if(d.ph==='pop'&&t>=d.at+2300+late){const on=rLive(d);rWrite(on.length<2?{ph:'win',w:on[0]||''}:{ph:'play',turn:d.hp[d.turn]>0?d.turn:rNext(d,d.turn),...rCat(d.cats),fuse:rFuse()})}
+},150);
+async function rSend(text){
+  const me=RM,d=me?.d;if(!d||d.ph!=='play')return;const no=t=>{S.msg=t;rPaint();say(t);const f=document.getElementById('f');f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400)};
+  if(!text.trim())return no('Type an answer first.');
+  if(d.turn!==me.uid)return no(d.hp[me.uid]>0?'Not your turn yet. Keep that answer ready.':'You\'re watching this one.');
+  const p=PROMPTS[d.cat],i=match(p,text),box=document.getElementById('ans');
+  if(i<0){no(`“${text.trim()}” isn't on the chart.`);return box.select()}
+  if(d.said.includes(i)){no(`${title(p.ans[i][0])} was already said.`);return box.select()}
+  if(me.busy)return;
+  S.msg='';S.fix=match.how==='fuzzy'?text.trim():'';box.value='';
+  const ok=await rWrite({said:[...d.said,i],who:me.uid,turn:rNext(d,me.uid),fuse:Math.max(d.fuse,Math.round(rNow()+FUSE_FLOOR+500))});
+  if(!ok&&RM===me&&me.d.n===d.n)no('That didn\'t get through. Try again.');
+}
+const rChips=d=>`<div class="players">${d.u.map(i=>{const h=d.hp[i]||0,on=d.ph==='play'||d.ph==='pop'||d.ph==='win'&&rLive(d).length;return `<span class="${on&&!h?'out':i===d.turn&&d.ph==='play'?'now':''}">${esc(rName(d,i))}${i===RM.uid?' (you)':''}${!on?'':h<0?' <small>next game</small>':` <span aria-hidden="true">${'●'.repeat(Math.max(0,h))}${'○'.repeat(LIVES-Math.max(0,h))}</span><span class="sr-only">, ${h} of ${LIVES} lives</span>`}</span>`}).join('')}</div>`;
+function rTop(d){const m=d.turn===RM.uid;return `<div class="star" aria-hidden="true"></div><p class="hold">${m?'You have the star!':`<b>${esc(rName(d,d.turn))}</b> is holding the star`}</p><h2 class="prompt">${esc(PROMPTS[d.cat]?.q||'Refresh the page to see this prompt')}</h2>`}
+function rBot(d){
+  const p=PROMPTS[d.cat],a=i=>esc(title(p?.ans[i]?.[0]||'?')),l=d.said.at(-1);
+  return `<div class="msg" id="msg">${esc(S.msg||'')}</div>${l!=null&&!S.msg?`<div class="ac dim">${d.who===RM.uid?'You':esc(rName(d,d.who))} said ${S.fix&&d.who===RM.uid?`“${esc(S.fix)}” → `:''}<b>${a(l)}</b></div>`:''}${rChips(d)}${d.said.length?`<div class="used"><span>${d.said.length} said this round:</span>${d.said.slice(-12).map(i=>`<span>${a(i)}</span>`).join('')}</div>`:''}`;
+}
+function rPaint(){
+  const d=RM?.d,t=document.getElementById('rtop');if(!t||d?.ph!=='play')return;const m=d.turn===RM.uid;
+  t.innerHTML=rTop(d);document.getElementById('rbot').innerHTML=rBot(d);t.parentElement.classList.toggle('mine',m);
+  const i=document.getElementById('ans');if(i){i.placeholder=m?'Answer, then pass':'Get an answer ready';document.querySelector('#f .go').classList.toggle('off',!m);if(m&&document.activeElement!==i)i.focus({preventScroll:true})}
+}
+const rInvite=c=>`<p>Room code <b class="gold code">${esc(c)}</b></p><div class="row" style="justify-content:center"><button class="go" data-act="rsend">Invite friends</button></div><input type="text" id="rurl" class="urlbox" readonly hidden aria-label="Room link">`;
+const rNameBox=()=>`<label for="rn">Your pilot name</label><input type="text" id="rn" maxlength="16" autocomplete="off" spellcheck="false" value="${esc(pilotName())}">`;
+function vRoom(){
+  const c=S.code,box=(t,b)=>`<section class="card center room"><h2 class="ttl">${t}</h2>${b}</section>`,back='<button class="ghost" data-go="party">Back to Supernova</button>';
+  if(!canCloud())return box('Online Supernova',`<p><a href="${CLOUD.site}#room-${esc(c)}" target="_blank" rel="noopener">Open this room on the main site</a> to play online.</p>`);
+  if(!acct())return box('You\'re invited to Supernova','<p>Name an answer, pass the star, don\'t be holding it when it blows. Make a free account to join your friends.</p><div class="row" style="justify-content:center"><button class="go xl" data-act="join">Create an account</button><button class="ghost" data-go="account">Log in</button></div>');
+  if(!RM||RM.code!==c||RM.uid!==rUid()){rClose();rWatch(c)}
+  if(RM.err)return box('Supernova',`<p>${esc(RM.err)}</p><div class="row" style="justify-content:center"><button class="go" data-act="ragain">Try again</button>${back}</div>`);
+  if(RM.out)return box('You\'re out of the room','<p>The player who made this room removed you.</p>'+back);
+  if(RM.gone)return box('This room has closed','<p>Check the code, or make a new room.</p>'+back);
+  const d=RM.d;if(!d)return box('Supernova','<p class="dim">Finding the room…</p>');
+  const id=RM.uid,on=d.ph==='play'||d.ph==='pop',net='<div class="msg" id="rnet" role="status"></div>',mid='style="justify-content:center"';
+  if(!d.u.includes(id))return box(`Join ${esc(rName(d,d.by))}'s room?`,`<p>${on?'A game is on. You can watch, then play the next one.':'The game starts when everyone is in.'}</p>${rChips(d)}<form id="rj" class="nf">${rNameBox()}<button class="go xl">Join the room</button><div class="msg" role="alert">${esc(S.msg||'')}</div></form><p class="dim small">Don't use your real name.</p>`);
+  const boss=d.by===id,kick=(boss||d.ph==='win')&&d.u.length>1?`<div class="row" ${mid}><button class="ghost" data-act="rlist" aria-expanded="${!!S.rg}">Remove a player</button></div>${S.rg?`<p class="dim">${boss?'They won\'t be able to join again.':'They can join again with the code.'}</p><div class="row" ${mid}>${d.u.filter(i=>i!==id).map(i=>`<button class="ghost" data-rk="${esc(i)}">${S.rk===i?'Yes, remove ':'Remove '}${esc(rName(d,i))}</button>`).join('')}</div>`:''}`:'';
+  const leave=`<button class="ghost" data-act="rleave">Leave room</button>`,msg=`<div class="msg" role="alert">${esc(S.msg||'')}</div>`;
+  if(d.ph==='lobby')return box('Supernova',`<p>Name an answer, pass the star, don't be holding it when it blows. ${LIVES} lives each.</p>${rInvite(c)}<h3>In the room</h3>${rChips(d)}${d.by===id?`<div class="row" ${mid}><button class="go xl" data-act="rstart" ${d.u.length<2?'disabled':''}>Light the star</button></div>${d.u.length<2?'<p class="dim">You need at least two players.</p>':''}`:`<p class="dim">${esc(rName(d,d.by))} starts the game when everyone is in.</p>`}${msg}${net}${kick}<div class="row" ${mid}>${leave}</div>`);
+  if(d.ph==='win')return `<section class="card center room" style="padding-top:70px"><div class="star" aria-hidden="true"></div><h2 class="ttl" style="margin-top:80px">${d.w===id?'You win!':d.w?esc(rName(d,d.w))+' wins!':'Nobody wins!'}</h2>${rChips(d)}<div class="row" ${mid}><button class="go xl" data-act="rstart" ${d.u.length<2?'disabled':''}>Play again</button>${leave}</div>${msg}${net}${rInvite(c)}${kick}</section>`;
+  if(d.ph==='pop'){const m=d.turn===id,h=d.hp[d.turn]>0;return `<section class="card center room" style="padding-top:60px"><div class="boom" aria-hidden="true"></div><h2 class="ttl">Supernova!</h2><p>${m?'You were':esc(rName(d,d.turn))+' was'} holding the star${h?` and ${m?'lose':'loses'} a life`:` and ${m?'are':'is'} out`}.</p>${rChips(d)}${net}</section>`}
+  const m=d.turn===id,play=d.hp[id]>0;
+  return `<section class="card play room ${m?'mine':''}" style="padding-top:60px"><div id="rtop">${rTop(d)}</div>${play?`<div class="dock"><form id="f" autocomplete="off"><input type="text" id="ans" placeholder="${m?'Answer, then pass':'Get an answer ready'}" aria-label="Your answer" maxlength="60" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false"><button class="go ${m?'':'off'}">Pass</button></form></div>`:`<p class="dim">${d.hp[id]<0?'You\'re in the next game.':'You\'re out. Watch who wins.'}</p>`}<div id="rbot">${rBot(d)}</div>${net}<div class="row" ${mid}>${leave}</div></section>`;
+}
+// the online half of the Supernova page
+function rSetup(){
+  if(!canCloud())return `<div class="on"><p><a href="${CLOUD.site}#supernova" target="_blank" rel="noopener">Play on the main site</a> to make a room for friends on their own devices.</p></div>`;
+  if(!acct())return '<div class="on"><p>Friends join with a code, each on their own device. Everyone needs a free account.</p><div class="row"><button class="go" data-act="join">Create an account</button><button class="ghost" data-go="account">Log in</button></div></div>';
+  const r=rMine(),back=r.c&&Date.now()-r.at<6*36e5;
+  return `<div class="on"><p>Friends join with a code, each on their own device.</p>${back?`<div class="row"><button class="go" data-room="${esc(r.c)}">Back to room ${esc(r.c)}</button></div>`:''}
+    <form id="rm" class="nf">${rNameBox()}<button class="${back?'ghost':'go'}">Make a room</button><div class="msg" role="alert"></div></form>
+    <form id="rc" class="nf"><label for="rk">Join with a code</label><div class="nr"><input type="text" id="rk" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Like K7RMQ2"><button class="ghost">Join</button></div><div class="msg" role="alert"></div></form></div>`;
+}
+const rSetName=v=>{const n=v.trim().replace(/\s+/g,' '),bad=nameBad(n);if(!bad&&n!==pilotName()){LS.set('pilot',{...obj(LS.get('pilot')),name:n,at:Date.now()});cloudSoon()}return bad};
+async function roomForm(f){
+  const box=f.querySelector('.msg'),b=f.querySelector('button'),old=b.textContent,at=S;box.textContent='';if(S.busy)return;
+  if(f.id==='rc'){const v=f.querySelector('input').value.trim(),c=(/room-([a-z0-9]{6})/i.exec(v)?.[1]||v.replace(/[\s-]/g,'')).toUpperCase();if(!GCODE.test(c)){box.textContent='Codes are 6 letters and numbers.';return f.querySelector('input').focus()}return openRoom(c)}
+  const bad=rSetName(f.querySelector('#rn').value);if(bad){box.textContent=bad;return f.querySelector('#rn').focus()}
+  S.busy=1;b.disabled=true;b.textContent='One moment…';
+  try{if(f.id==='rm'){const c=await rMake();if(S===at)openRoom(c)}else await rJoin()}catch(e){if(S===at&&box.isConnected){box.textContent=rErr(e);b.disabled=false;b.textContent=old}}finally{at.busy=0}
+}
+async function roomAct(a,b){
+  const me=RM,at=S;
+  if(a==='rsend')return shareLink(b,'Play Supernova with me on Outlier. Don\'t be holding the star when it blows!',CLOUD.site+'#room-'+S.code,'rurl');
+  if(a==='ragain'){rClose();return render()}
+  if(a==='rlist'){S.rg=S.rg?0:1;S.rk='';render();return document.querySelector('[data-act=rlist]')?.focus()}
+  if(!me?.d||S.busy)return;S.busy=1;S.msg='';b.disabled=true;
+  try{
+    if(a==='rstart')await rStart();
+    if(a==='rleave'){await rLeave(me.code);if(S===at){S={screen:'party',ph:'setup'};render();say('You left the room.')}return}
+    if(a==='rkick'){const id=b.dataset.rk;if(S.rk!==id){S.rk=id;S.busy=0;render();return document.querySelector(`[data-rk="${CSS.escape(id)}"]`)?.focus()}S.rk='';await rDo(d=>d.u.includes(id)?{...rGone(d,id),...(d.by===me.uid?{out:[...d.out,id]}:{})}:null);S.rg=0;S.busy=0;render()}
+  }catch(e){if(S===at){S.msg=rErr(e);S.busy=0;render()}}finally{at.busy=0}
+}
 function vPacks(){
   const pb=LS.get('packbest',{});
   return `<section class="card"><h2 class="ttl">Pick a planet</h2>
@@ -2122,13 +2303,13 @@ function vPacks(){
 }
 function render(keepInput){
   const prev=keepInput?document.getElementById('ans')?.value:'';
-  lookC=null;
-  const v={home:vHome,play:vPlay,result:vResult,archive:vArchive,how:vHow,packs:vPacks,party:vParty,gems:vGems,hangar:vHangar,account:vAccount,leaderboard:vBoard,challenge:vChallenge,review:vReview,badges:vBadges,logbook:vLog}[S.screen]();
+  lookC=null;if(S.screen!=='room'&&RM&&!RM.keep)rClose();
+  const v={home:vHome,play:vPlay,result:vResult,archive:vArchive,how:vHow,packs:vPacks,party:vParty,room:vRoom,gems:vGems,hangar:vHangar,account:vAccount,leaderboard:vBoard,challenge:vChallenge,review:vReview,badges:vBadges,logbook:vLog}[S.screen]();
   const fresh=!keepInput&&S.screen==="play"&&!S.reveal,ns=S.screen+(S.i||0);
-  const hu=S.packId?hueOf(S.packId):({party:18,gems:40,packs:262,archive:222,how:190,hangar:232,account:204,leaderboard:44,challenge:276,badges:40,logbook:222}[S.screen]??204),rs=document.documentElement.style;rs.setProperty("--h",hu);rs.setProperty("--h2",hu<110?hu-46:hu+42);applyLook();chrome();
+  const hu=S.packId?hueOf(S.packId):({party:18,room:18,gems:40,packs:262,archive:222,how:190,hangar:232,account:204,leaderboard:44,challenge:276,badges:40,logbook:222}[S.screen]??204),rs=document.documentElement.style;rs.setProperty("--h",hu);rs.setProperty("--h2",hu<110?hu-46:hu+42);applyLook();chrome();
   app.classList.toggle("enter",fresh&&ns!==render.key);if(S.screen==='result'&&render.last!=='result')boost=1;render.key=S.reveal?"r":ns;
   app.innerHTML=v;showWorld();
-  const navKey=S.screen==='play'||S.screen==='result'?(S.mode==='unlimited'?'unlimited':S.mode==='archive'?'archive':S.mode==='pack'?'packs':S.mode==='vs'?'':S.mode==='gg'?'leaderboard':'daily'):S.screen;
+  const navKey=S.screen==='play'||S.screen==='result'?(S.mode==='unlimited'?'unlimited':S.mode==='archive'?'archive':S.mode==='pack'?'packs':S.mode==='vs'?'':S.mode==='gg'?'leaderboard':'daily'):S.screen==='room'?'party':S.screen;
   menu.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===navKey?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   const inp=document.getElementById('ans');
   if(inp){if(keepInput){inp.value=prev;inp.select();const f=document.getElementById('f');f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),400)}inp.focus()}
@@ -2139,12 +2320,12 @@ function render(keepInput){
   render.last=S.screen;
   drawSky(true);
   if(S.screen==='play'&&!S.reveal)saveProg();
-  const h=S.screen==='play'||S.screen==='result'?(S.mode==='pack'?'pack-'+S.packId:S.mode==='archive'?'archive':S.mode==='vs'?'vs-'+S.code:S.mode==='gg'?'leaderboard':S.mode):S.screen==='challenge'?'vs-'+S.code:S.screen==='party'?'supernova':S.screen==='home'?'':S.screen;
+  const h=S.screen==='play'||S.screen==='result'?(S.mode==='pack'?'pack-'+S.packId:S.mode==='archive'?'archive':S.mode==='vs'?'vs-'+S.code:S.mode==='gg'?'leaderboard':S.mode):S.screen==='challenge'?'vs-'+S.code:S.screen==='party'?'supernova':S.screen==='room'?'room-'+S.code:S.screen==='home'?'':S.screen;
   if(location.hash.slice(1)!==h)try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch{}
   window.claude?.hot?.snapshot?.(()=>S);
 }
 
-app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='af')return acctSubmit(e.target);if(e.target.id==='nf')return saveName(e.target);if(e.target.id==='gf'||e.target.id==='gj')return groupForm(e.target);const v=document.getElementById('ans').value;if(!v.trim()){S.msg='Type an answer first.';render(true);return say(S.msg)}if(S.screen==='party')partySubmit(v);else submit(v)});
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='af')return acctSubmit(e.target);if(e.target.id==='nf')return saveName(e.target);if(e.target.id==='gf'||e.target.id==='gj')return groupForm(e.target);if(/^r[mcj]$/.test(e.target.id))return roomForm(e.target);if(S.screen==='room')return rSend(document.getElementById('ans').value);const v=document.getElementById('ans').value;if(!v.trim()){S.msg='Type an answer first.';render(true);return say(S.msg)}if(S.screen==='party')partySubmit(v);else submit(v)});
 document.addEventListener('click',e=>{
   if(soundOn&&!actx){try{actx=new AudioContext()}catch{}}
   const b=e.target.closest('button');if(!b)return;
@@ -2156,6 +2337,8 @@ document.addEventListener('click',e=>{
   if(b.dataset.g!=null){S={screen:'leaderboard',tab:S.tab,g:b.dataset.g};render();return document.querySelector(`[data-g="${b.dataset.g}"]`)?.focus({preventScroll:true})}
   if(b.dataset.gg)return makeGame(b.dataset.gg,b);
   if(b.dataset.game)return openGame(b.dataset.game,b);
+  if(b.dataset.room)return openRoom(b.dataset.room);
+  if(b.dataset.rk)return roomAct('rkick',b);
   if(b.dataset.gk)return groupAct('gkick',b);
   if(b.dataset.ask!=null)return askFor(+b.dataset.ask);
   if(b.dataset.pack)return startPack(b.dataset.pack);
@@ -2163,6 +2346,8 @@ document.addEventListener('click',e=>{
   if(b.dataset.day)return startRun(b.dataset.day===today()?'daily':'archive',b.dataset.day);
   const a=b.dataset.act;
   if(a==='buy')buy();
+  else if(/^r(start|leave|send|again|list)$/.test(a||''))roomAct(a,b);
+  else if(a==='pton'||a==='ptone'){S.pt=a==='pton'?'on':'one';render();document.querySelector(`[data-act=${a}]`).focus()}
   else if(/^g(new|pick|close|yes|no|send|leave|del|rem)$/.test(a||''))groupAct(a,b);
   else if(a==='pic')sharePic(b);
   else if(a==='inst')installer?.prompt();
@@ -2261,7 +2446,7 @@ function sizeSpace(){const P=innerWidth>720?4:3;sW=Math.ceil(innerWidth/P);sH=Ma
 addEventListener('resize',sizeSpace);sizeSpace();requestAnimationFrame(flySpace);
 
 // ---------- boot ----------
-// links: #daily #unlimited #archive #packs #gems #badges #hangar #account #leaderboard #supernova #how #pack-<id> #vs-<challenge> #group-<code> #review (owner only)
+// links: #daily #unlimited #archive #packs #gems #badges #hangar #account #leaderboard #supernova #how #pack-<id> #vs-<challenge> #group-<code> #room-<code> #review (owner only)
 function route(){
   const h=location.hash.slice(1);if(!h)return false;
   if(h==='daily'){startRun('daily',today());return true}
@@ -2269,6 +2454,7 @@ function route(){
   if(h==='supernova'){S={screen:'party',ph:'setup'};render();return true}
   if(['archive','packs','how','home','gems','hangar','account','leaderboard','review','badges','logbook'].includes(h)){S={screen:h};render();return true}
   if(h.startsWith('group-')){const c=h.slice(6).toUpperCase();if(GCODE.test(c))LS.set('ginv',c);S={screen:'leaderboard'};render();return true}
+  if(h.startsWith('room-')){const c=h.slice(5).toUpperCase();if(GCODE.test(c))openRoom(c);else{S={screen:'party',ph:'setup'};render()}return true}
   if(h.startsWith('vs-')){openVs(h.slice(3));return true}
   if(h.startsWith('pack-')&&PACKS.some(p=>p.id===h.slice(5))){startPack(h.slice(5));return true}
   return false;
