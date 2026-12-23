@@ -44,5 +44,30 @@ service cloud.firestore {
       allow read, delete: if owner();
       allow create, update: if request.auth != null && good(request.resource.data);
     }
+    // Friend groups. The 6-character code is the invite: a logged-in player who has it can see the group and join.
+    match /groups/{code} {
+      function me() { return request.auth.uid; }
+      function was() { return resource.data; }
+      function now() { return request.resource.data; }
+      function only(k) { return now().diff(was()).affectedKeys().hasOnly(k); }
+      function join() {
+        return only(['u']) && was().u.size() < 30 && !(me() in was().u) && !(me() in was().out)
+          && now().u == was().u.concat([me()]);
+      }
+      function leave() { return only(['u']) && me() != was().by && now().u == was().u.removeAll([me()]); }
+      function remove() {
+        return only(['u', 'out']) && me() == was().by && me() in now().u
+          && was().u.hasAll(now().u) && now().u.size() == was().u.size() - 1
+          && now().out.hasAll(was().out) && now().out.size() == was().out.size() + 1 && now().out.size() <= 200;
+      }
+      allow get: if request.auth != null;
+      allow list: if request.auth != null && me() in resource.data.u;
+      allow create: if request.auth != null && code.matches('[A-HJ-NP-Z2-9]{6}')
+        && now().keys().hasOnly(['name', 'by', 'u', 'out', 'at']) && now().keys().hasAll(['name', 'by', 'u', 'out', 'at'])
+        && now().name is string && now().name.matches('[A-Za-z0-9][A-Za-z0-9 _.-]{1,14}[A-Za-z0-9]')
+        && now().by == me() && now().u == [me()] && now().out == [] && now().at is int;
+      allow update: if request.auth != null && (join() || leave() || remove());
+      allow delete: if request.auth != null && me() == was().by;
+    }
   }
 }

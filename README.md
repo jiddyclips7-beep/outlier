@@ -12,6 +12,7 @@ Say what nobody else would. A daily word game: seven prompts a day, and the rare
 - **Supernova**: pass-and-play party game for one device.
 - **Gem vault**: find any of the five One in an Outlier gems hidden in every prompt.
 - **Friend challenges**: finish any flight, tap *Challenge a friend* and send the link. They get the same seven questions, then both sets of answers side by side. The whole challenge is in the link, so nobody needs an account.
+- **Friend groups**: on the leaderboard, start a group and send the link or 6-character code. It shows the same scores for just those players, up to 30. Groups live in `groups` in the database.
 - **Leaderboard**: everyone with an account, ranked by today's flight, all-time AU and gems.
 - **Hangar**: spend stardust earned by playing on probes, trails, rockets, skies and planet sets.
 

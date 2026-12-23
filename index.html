@@ -438,6 +438,12 @@ pre{font:500 18px/1.45 "Px",ui-monospace,monospace}
 .asks{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;margin-top:26px;font-size:17px}.asks .ghost{font-size:17px;max-width:100%;overflow-wrap:anywhere}.asks p{margin:4px 0;flex:1 1 100%;color:var(--dim);overflow-wrap:anywhere}
 #rv h3{font-size:14px;margin:26px 0 6px;line-height:1.5}#rv p{margin:0}.rq{display:inline-block;background:#12173a;padding:3px 10px;margin:4px 4px 4px 0;font-size:18px;overflow-wrap:anywhere}.rq b{color:var(--gold)}.rq.on{opacity:.45;text-decoration:line-through}#rt{width:100%;height:160px;margin-top:14px}
 @media(max-width:720px){.vs table{font-size:16px}.vs th,.vs td{padding:7px 8px}.vs em{display:block;margin:4px 0 0;font-size:11px}.vs thead b{display:block;margin:2px 0 0}}
+/* ---------- friend groups ---------- */
+.grp{margin:18px 0 0}.grp [aria-pressed=true]{background:#4a3210;color:#ffe9b8;--b:#a87722;--hi:#c99538;--lo:#2c1c07}.grp button{max-width:100%;overflow-wrap:anywhere}
+.gp{margin-top:28px;font-size:19px}.gp p{margin:0 0 12px}.gp .row+p{margin-top:18px}.code{font-family:var(--disp);font-weight:400;font-size:18px;letter-spacing:.12em;margin-left:8px;user-select:all}
+.urlbox{width:100%;box-sizing:border-box;margin-top:14px;padding:10px 12px;background:#070918;color:#fff;border:4px solid #6573cf;font:inherit}
+.lb .off{background:#0d1130}.lb .off .w{color:var(--dim)}.lb .off>.dim{font-size:16px}
+.g2{display:grid;gap:26px;margin:26px 0 18px;font-size:19px}.nf label{display:block;margin-bottom:4px}.nf input{flex:1 1 200px;min-width:0;margin:4px;padding:10px 12px;background:#070918;color:#fff;--b:#6573cf;box-shadow:0 -4px 0 var(--b),0 4px 0 var(--b),-4px 0 0 var(--b),4px 0 0 var(--b)}.nf input:focus{--b:#fff;outline:none}#gk{text-transform:uppercase}#gk::placeholder{text-transform:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;}}
 </style>
 </head>
@@ -1251,7 +1257,7 @@ function vHangar(){
 const CLOUD={key:'AIzaSyA8qTafcb-5qtlenpzY9hFlupmLFx7Hqt0',project:'outlier-9c220',site:'https://playoutlier.github.io/outlier/'};
 const canCloud=()=>!!(CLOUD.key&&CLOUD.project)&&!window.claude;
 const acct=()=>LS.get('acct',null);
-const LOCAL_ONLY=/^outlier\.(acct|dev|sound|relaxed|seen|urecent|vs|asks|prog\..*)$/;
+const LOCAL_ONLY=/^outlier\.(acct|dev|sound|relaxed|seen|urecent|vs|asks|ginv|prog\..*)$/;
 let idTok=null,cloudT=0,cloudMsg='',cloudBusy=null;
 const ERR={EMAIL_EXISTS:'That email already has an account. Log in instead.',INVALID_LOGIN_CREDENTIALS:'That email and password don\'t match.',INVALID_PASSWORD:'That email and password don\'t match.',EMAIL_NOT_FOUND:'That email and password don\'t match.',INVALID_EMAIL:'That doesn\'t look like an email address.',MISSING_PASSWORD:'Type a password.',WEAK_PASSWORD:'Use a password with at least 6 characters.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes and try again.',USER_DISABLED:'This account has been turned off.',TOKEN_EXPIRED:'Please log in again.',USER_NOT_FOUND:'Please log in again.',INVALID_REFRESH_TOKEN:'Please log in again.',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'For safety, log out, log in again, then delete.',OPERATION_NOT_ALLOWED:'Email login is not switched on in Firebase yet.'};
 async function hit(url,body,opt={}){
@@ -1309,7 +1315,7 @@ async function acctSubmit(f){
       LS.set('acct',{uid:j.localId,email:j.email||email,rt:j.refreshToken});idTok={t:j.idToken,till:Date.now()+50*60e3};
       let ok=mode==='new'?'Your account is ready, and your progress is in it.':'Welcome back. Your progress is here.';
       try{await syncNow()}catch(e){ok='You\'re logged in, but saving didn\'t work yet: '+e.message}
-      S={screen:'account',ok};
+      S=LS.get('ginv','')?{screen:'leaderboard'}:{screen:'account',ok};
     }
   }catch(e){
     if(mode==='reset'&&e.code==='EMAIL_NOT_FOUND')S={screen:'account',am:'login',email,ok:'If that email has an account, a reset link is on its way. Check spam too.'};
@@ -1324,7 +1330,7 @@ async function acctAct(a){
     if(a==='async'){await syncNow();S.ok='Everything is saved.'}
     if(a==='aout'){clearTimeout(cloudT);if(cloudBusy)await cloudBusy.catch(()=>{});await syncNow();wipeLocal();S={screen:'account',am:'login',ok:'Logged out. Your progress is safe in your account.'}}
     if(a==='adel'){if(!S.sure){S.sure=1;S.busy=0;return render()}
-      clearTimeout(cloudT);if(cloudBusy)await cloudBusy.catch(()=>{});const t=await token(),h={Authorization:'Bearer '+t};await hit(fsUrl('/board/'+acct().uid),null,{method:'DELETE',headers:h}).catch(e=>{if(e.status!==404&&e.status!==403)throw e});await hit(docUrl(),null,{method:'DELETE',headers:h});await hit(idUrl('delete'),{idToken:t});
+      clearTimeout(cloudT);if(cloudBusy)await cloudBusy.catch(()=>{});await quitGroups().catch(e=>{if(e.status!==403)throw e});const t=await token(),h={Authorization:'Bearer '+t};await hit(fsUrl('/board/'+acct().uid),null,{method:'DELETE',headers:h}).catch(e=>{if(e.status!==404&&e.status!==403)throw e});await hit(docUrl(),null,{method:'DELETE',headers:h});await hit(idUrl('delete'),{idToken:t});
       localStorage.removeItem('outlier.acct');idTok=null;S={screen:'account',am:'new',ok:'Your account and its saved copy are deleted. Your progress is still in this browser.'}}
   }catch(e){S.amsg=a==='aout'?'Not logged out, because your latest progress couldn\'t be saved: '+e.message:e.message}
   S.busy=0;render();say(S.amsg||S.ok||'');
@@ -1334,7 +1340,7 @@ function vAccount(){
   if(!canCloud())return `<section class="card nova"><div>${pic}</div><div><h2 class="ttl">Accounts</h2><p style="font-size:18px">Your progress is saved in this browser.${CLOUD.key?` <a href="${CLOUD.site}" target="_blank" rel="noopener">Play on the main site</a> to log in.`:''}</p></div></section>`;
   if(a)return `<section class="card nova"><div>${pic}</div><div><h2 class="ttl">You're logged in</h2><p style="font-size:18px;margin:0;overflow-wrap:anywhere">${esc(a.email)}</p>${note}<p class="dim">Flights, gems, stardust and items save by themselves. Log in anywhere else to pick them up.</p>
     <div class="row"><button class="go" data-go="leaderboard">Leaderboard</button><button class="ghost" data-go="hangar">Open the hangar</button><button class="ghost" data-act="async">Save now</button><button class="ghost" data-act="aout">Log out</button></div>
-    <p style="margin-top:34px"><button class="ghost" data-act="adel">${S.sure?'Yes, delete my account for good':'Delete account'}</button></p></div></section>`;
+    <p style="margin-top:34px"><button class="ghost" data-act="adel">${S.sure?'Yes, delete my account for good':'Delete account'}</button></p>${S.sure?'<p class="dim small">Friend groups you started are deleted too.</p>':''}</div></section>`;
   const m=S.am||'login',T={login:['Log in','Log in'],new:['Create an account','Create account'],reset:['Reset your password','Send reset link']}[m];
   return `<section class="card nova"><div>${pic}</div><div><h2 class="ttl">${T[0]}</h2><p style="font-size:18px;margin:0">${m==='reset'?'We\'ll email you a link to set a new one.':m==='new'?'Keep your gems, stardust and items on every device. What you have now comes with you.':'Pick up your gems, stardust and items on any device.'}</p>${note}
     <form id="af"><label for="em">Email</label><input type="email" id="em" name="email" required autocomplete="email" value="${esc(S.email||'')}">${m==='reset'?'':`<label for="pw">Password</label><input type="password" id="pw" name="password" required minlength="6" autocomplete="${m==='new'?'new-password':'current-password'}">`}<button class="go xl">${T[1]}</button></form>
@@ -1360,7 +1366,7 @@ async function putBoard(uid,h){
   const v=pilotHidden()?null:myLine(),k=uid+JSON.stringify(v);if(k===posted)return;
   if(!v)await hit(fsUrl('/board/'+uid),null,{method:'DELETE',headers:h}).catch(e=>{if(e.status!==404)throw e});
   else await hit(fsUrl('/board/'+uid),null,{method:'PATCH',headers:h,body:JSON.stringify({fields:{...Object.fromEntries(Object.entries(v).map(([a,b])=>[a,typeof b==='number'?{integerValue:String(b)}:{stringValue:b}])),at:{integerValue:String(Date.now())}}})});
-  posted=k;for(const t in seenBoard)delete seenBoard[t];
+  posted=k;for(const c of [seenBoard,seenGroup])for(const t in c)delete c[t];
 }
 const TABS={day:['Today','AU'],total:['All time','AU'],gems:['Gems','']};
 const scoreOf=(tab,v)=>tab==='day'?v%1000:v;
@@ -1383,33 +1389,153 @@ async function loadBoard(tab,force){
 }
 const lbRow=(r,tab)=>`<li class="${r.me?'me':''} ${r.n<4?'m'+r.n:''}"><span class="n">${r.n}</span>${img('r-'+skin(r.ship),17,'style="height:26px"')}<span class="w">${esc(r.name)}${r.me?' <i>You</i>':''}</span><b>${scoreOf(tab,r.v).toLocaleString()}${TABS[tab][1]?` <small>${TABS[tab][1]}</small>`:''}</b></li>`;
 async function showBoard(force){
-  const tab=S.tab||'day',box=()=>S.screen==='leaderboard'&&(S.tab||'day')===tab?document.getElementById('lb'):null;let html;
-  if(box()&&!seenBoard[tab])box().innerHTML='<p class="dim">Loading scores…</p>';
+  const tab=S.tab||'day',code=S.g||'',box=()=>S.screen==='leaderboard'&&(S.tab||'day')===tab&&(S.g||'')===code?document.getElementById('lb'):null;let html;
+  if(box()&&!(code?seenGroup[code]:seenBoard[tab]))box().innerHTML='<p class="dim">Loading scores…</p>';
   try{
-    const {rows,me}=await loadBoard(tab,force);
+    if(code){html=await groupHtml(code,tab);const p=box()&&document.getElementById('gc');if(p&&!S.gs)p.innerHTML=gPanel()}
+    else{const {rows,me}=await loadBoard(tab,force);
     html=rows.length?`<ol class="lb">${rows.map(r=>lbRow(r,tab)).join('')}${me?`<li class="gap" aria-hidden="true">· · ·</li>${lbRow(me,tab)}`:''}</ol>`:`<p>${tab==='day'?'Nobody has finished today\'s flight yet. Be the first.':'Nobody is on this list yet.'}</p>`;
-    if(tab==='day'&&!LS.get('day.'+today())&&!pilotHidden())html+='<p class="dim">Fly today\'s daily to get on this list.</p>';
+    }
+    if(tab==='day'&&!LS.get('day.'+today())&&!pilotHidden())html+='<p class="dim">Fly today\'s daily to get a score here.</p>';
   }catch(e){html=`<p>${e.status===403?'The leaderboard isn\'t switched on yet. Check back soon.':esc(e.message)}</p>`}
   if(box())box().innerHTML=html;
 }
 function vBoard(){
   const top=`<h2 class="ttl">Leaderboard</h2>`,tab=S.tab||'day';
-  if(!canCloud()||!acct())return `<section class="card board">${top}<p style="font-size:19px;max-width:44ch">Everyone with an account is ranked by their daily flights and gems.</p>${canCloud()?'<div class="row"><button class="go xl" data-act="join">Create an account</button><button class="ghost" data-go="account">Log in</button></div><p class="dim">You get a made-up pilot name you can change. Your email is never shown.</p>':`<p><a href="${CLOUD.site}#leaderboard" target="_blank" rel="noopener">Play on the main site</a> to make an account and join.</p>`}</section>`;
+  const inv=LS.get('ginv','');
+  if(!canCloud()||!acct())return `<section class="card board">${inv&&canCloud()?'<h2 class="ttl">You\'re invited to a friend group</h2><p style="font-size:19px;max-width:44ch">Make a free account to join and see who ranks higher.</p>':top+`<p style="font-size:19px;max-width:44ch">Everyone with an account is ranked by their daily flights and gems.</p>`}${canCloud()?'<div class="row"><button class="go xl" data-act="join">Create an account</button><button class="ghost" data-go="account">Log in</button></div><p class="dim">You get a made-up pilot name you can change. Your email is never shown.</p>':`<p><a href="${CLOUD.site}#leaderboard" target="_blank" rel="noopener">Play on the main site</a> to make an account and join.</p>`}</section>`;
+  if(S.gp==='new')return `<section class="card board">${vGroupNew()}</section>`;
+  if(inv){setTimeout(showInvite);return `<section class="card board"><h2 class="ttl">Friend group</h2><div id="gi" aria-live="polite"><p class="dim">Loading…</p></div></section>`}
   const who=S.edit?`<form id="nf"><label for="pn">Pilot name</label><div class="nr"><input type="text" id="pn" maxlength="16" autocomplete="off" spellcheck="false" value="${esc(pilotName())}"><button class="go">Save</button><button type="button" class="ghost" data-act="lbedit">Cancel</button></div><div class="msg" role="alert">${esc(S.amsg||'')}</div><p class="dim small">Everyone can see this, so don't use your real name.</p></form>`
     :pilotHidden()?`<p>You're hidden from the leaderboard.</p><div class="row"><button class="ghost" data-act="lbhide">Show me again</button></div>`
     :`<p>You fly as <b class="gold">${esc(pilotName())}</b></p><div class="row"><button class="ghost" data-act="lbedit">Change name</button><button class="ghost" data-act="lbhide">Hide me</button></div>`;
-  setTimeout(showBoard);
-  return `<section class="card board">${top}<div class="tabs" role="group" aria-label="Which scores">${Object.entries(TABS).map(([k,[n]])=>`<button class="ghost" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join('')}</div>
-    <div id="lb" aria-live="polite"></div><div class="pilot">${who}</div>
+  setTimeout(showBoard);setTimeout(showGroups);
+  return `<section class="card board">${top}<div class="tabs grp" id="gl" role="group" aria-label="Whose scores">${gBar()}</div><div class="tabs" role="group" aria-label="Which scores">${Object.entries(TABS).map(([k,[n]])=>`<button class="ghost" data-tab="${k}" aria-pressed="${k===tab}">${n}</button>`).join('')}</div>
+    <div id="lb" aria-live="polite"></div><div id="gc">${gPanel()}</div><div class="pilot">${who}</div>
     <p class="dim small">Today and All time count daily flights flown on their own day. Your email is never shown.</p></section>`;
 }
-async function setPilot(p){LS.set('pilot',{...obj(LS.get('pilot')),...p,at:Date.now()});for(const t in seenBoard)delete seenBoard[t];S.edit=0;S.amsg='';render();cloudSoon()}
+async function setPilot(p){LS.set('pilot',{...obj(LS.get('pilot')),...p,at:Date.now()});for(const c of [seenBoard,seenGroup])for(const t in c)delete c[t];S.edit=0;S.amsg='';render();cloudSoon()}
 function boardAct(a){
   if(a==='join'){S={screen:'account',am:'new'};return render()}
   if(a==='lbhide')return setPilot({hide:pilotHidden()?0:1});
   S.edit=S.edit?0:1;S.amsg='';render();if(S.edit)document.getElementById('pn').select();
 }
 function saveName(f){const n=f.querySelector('input').value.trim().replace(/\s+/g,' '),bad=nameBad(n);if(bad){f.querySelector('.msg').textContent=bad;return}setPilot({name:n});say('Name saved.')}
+// ---------- friend groups ----------
+// groups/{code} holds {name, by, u: player ids, out: ids the owner removed, at}. The code is the invite.
+// Scores aren't copied: a group shows its players' own lines from board/.
+const GMAX=30,GMINE=10,GCHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',GCODE=/^[A-HJ-NP-Z2-9]{6}$/;
+let mine_g=null,gLoad=null;const seenGroup={};
+const gErr=(m,status)=>Object.assign(new Error(m),{status});
+const gHead=async()=>({Authorization:'Bearer '+await token(),'Content-Type':'application/json'});
+const gPath=c=>`projects/${CLOUD.project}/databases/(default)/documents/groups/${c}`;
+const gList=l=>({arrayValue:{values:l.map(x=>({stringValue:x}))}});
+const gRead=d=>{const f=d.fields||{},l=k=>(f[k]?.arrayValue?.values||[]).map(v=>String(v.stringValue)),n=String(f.name?.stringValue||'');return {code:d.name.split('/').pop(),name:nameBad(n)?'Friend group':n,by:f.by?.stringValue,u:l('u'),out:l('out')}};
+const gSay=e=>e.status===403?'Friend groups aren\'t switched on yet. Check back soon.':e.message;
+const gOf=c=>mine_g?.l.find(g=>g.code===c);
+async function loadGroups(force){
+  const uid=acct().uid;if(mine_g&&mine_g.uid===uid&&!force&&Date.now()-mine_g.t<60e3)return mine_g.l;
+  return gLoad=gLoad||(async()=>{
+    const j=await hit(fsUrl(':runQuery'),{structuredQuery:{from:[{collectionId:'groups'}],where:{fieldFilter:{field:{fieldPath:'u'},op:'ARRAY_CONTAINS',value:{stringValue:uid}}},limit:20}},{headers:await gHead()});
+    mine_g={uid,t:Date.now(),l:j.filter(x=>x.document).map(x=>gRead(x.document)).sort((a,b)=>a.name.localeCompare(b.name))};return mine_g.l;
+  })().finally(()=>{gLoad=null});
+}
+// read, change, write back; starts over if someone else changed the group in between
+async function gChange(code,fn){
+  const h=await gHead();
+  for(let n=0;;n++){
+    let d;try{d=await hit(fsUrl('/groups/'+code),null,{headers:h})}catch(e){throw e.status===404?gErr('There\'s no group with that code.',404):e}
+    const g=gRead(d),c=fn(g);if(!c)return g;
+    try{await hit(fsUrl(':commit'),{writes:[{update:{name:d.name,fields:Object.fromEntries(Object.entries(c).map(([k,v])=>[k,gList(v)]))},updateMask:{fieldPaths:Object.keys(c)},currentDocument:{updateTime:d.updateTime}}]},{headers:h});mine_g=null;delete seenGroup[code];return {...g,...c}}
+    catch(e){
+      // 403 too: the rules compare with the newest version, so a change in between looks like a bad request
+      if(![400,403,409].includes(e.status))throw e;if(n>3)throw gErr('That didn\'t work. The group may have changed.');await new Promise(r=>setTimeout(r,60+Math.random()*250*(n+1)))}
+  }
+}
+const gJoin=code=>{const uid=acct().uid;return gChange(code,g=>{if(g.u.includes(uid))return null;if(g.out.includes(uid))throw gErr('You can\'t join this group.');if(g.u.length>=GMAX)throw gErr(`That group is full. Groups hold ${GMAX} players.`);return {u:[...g.u,uid]}})};
+const gRoom=async()=>{if((await loadGroups()).length>=GMINE)throw gErr(`You can be in up to ${GMINE} groups. Leave one first.`)};
+const gDelete=async code=>{await hit(fsUrl('/groups/'+code),null,{method:'DELETE',headers:await gHead()});mine_g=null;delete seenGroup[code]};
+async function gCreate(name){
+  await gRoom();const uid=acct().uid,h=await gHead();
+  for(let n=0;;n++){
+    const code=[...crypto.getRandomValues(new Uint8Array(6))].map(b=>GCHARS[b%32]).join('');if(nameBad(code))continue;
+    try{await hit(fsUrl(':commit'),{writes:[{update:{name:gPath(code),fields:{name:{stringValue:name},by:{stringValue:uid},u:gList([uid]),out:gList([]),at:{integerValue:String(Date.now())}}},currentDocument:{exists:false}}]},{headers:h});mine_g=null;return code}
+    catch(e){if(n>2||(e.status!==400&&e.status!==409))throw e}
+  }
+}
+// before an account is deleted: its own groups go, and it leaves the others
+async function quitGroups(){const uid=acct().uid;for(const g of await loadGroups(true))g.by===uid?await gDelete(g.code):await gChange(g.code,x=>x.u.includes(uid)?{u:x.u.filter(i=>i!==uid)}:null)}
+async function groupLines(g){
+  const c=seenGroup[g.code];if(c&&Date.now()-c.t<60e3)return c.l;
+  const uid=acct().uid,h=await gHead();await putBoard(uid,h);
+  const j=await hit(fsUrl(':batchGet'),{documents:g.u.map(i=>gPath('').replace('/groups/','/board/')+i)},{headers:h});
+  const l=j.filter(x=>x.found).map(({found:{name,fields:f}})=>({id:name.split('/').pop(),name:String(f.name?.stringValue||'Pilot'),ship:f.ship?.stringValue,day:+f.day?.integerValue||0,total:+f.total?.integerValue||0,gems:+f.gems?.integerValue||0}));
+  seenGroup[g.code]={t:Date.now(),l};return l;
+}
+async function groupHtml(code,tab){
+  await loadGroups();const g=gOf(code);if(!g)return '<p>You\'re not in this group any more.</p>';
+  const uid=acct().uid,N=dayNo(today()),l=await groupLines(g),flew=r=>tab!=='day'||Math.floor(r.day/1000)===N;
+  const on=l.filter(flew).map(r=>({...r,v:r[tab],me:r.id===uid})).sort((a,b)=>b.v-a.v||a.name.localeCompare(b.name));on.forEach((r,i)=>{r.n=i&&on[i-1].v===r.v?on[i-1].n:i+1});
+  const off=l.filter(r=>!flew(r)).map(r=>`<li class="off ${r.id===uid?'me':''}"><span class="n">–</span>${img('r-'+skin(r.ship),17,'style="height:26px"')}<span class="w">${esc(r.name)}${r.id===uid?' <i>You</i>':''}</span><span class="dim">Not flown yet</span></li>`),hid=g.u.length-l.length;
+  return `${l.length?`<ol class="lb">${on.map(r=>lbRow(r,tab)).join('')}${off.join('')}</ol>`:''}${hid>0?`<p class="dim">${hid} ${hid===1?'player is':'players are'} hidden.${pilotHidden()?' That includes you.':''}</p>`:''}${g.u.length===1?'<p>It\'s just you so far. Invite some friends.</p>':''}`;
+}
+const gBar=()=>`${[['','Everyone'],...(mine_g?.uid===acct()?.uid?mine_g.l:[]).map(g=>[g.code,g.name])].map(([c,n])=>`<button class="ghost" data-g="${esc(c)}" aria-pressed="${(S.g||'')===c}">${esc(n)}</button>`).join('')}<button class="ghost" data-act="gnew">+ Friend group</button>`;
+function gPanel(){
+  const g=S.g&&gOf(S.g);if(!g)return '';
+  const uid=acct().uid,boss=g.by===uid,names=Object.fromEntries((seenGroup[g.code]?.l||[]).map(r=>[r.id,r.name])),rest=g.u.filter(i=>i!==uid);
+  return `<div class="gp"><p>Group code <b class="gold code">${esc(g.code)}</b></p><div class="row"><button class="go" data-act="gsend">Invite friends</button>${boss?`${rest.length?`<button class="ghost" data-act="grem" aria-expanded="${!!S.gr}">Remove a player</button>`:''}<button class="ghost" data-act="gdel">${S.gs==='del'?'Yes, delete it for everyone':'Delete group'}</button>`:`<button class="ghost" data-act="gleave">${S.gs==='leave'?'Yes, leave this group':'Leave group'}</button>`}</div><input type="text" id="gurl" class="urlbox" readonly hidden aria-label="Invite link">
+    ${boss&&S.gr&&rest.length?`<p class="dim">They won't be able to join again.</p><div class="row">${rest.map(i=>`<button class="ghost" data-gk="${esc(i)}">${S.gs===i?'Yes, remove ':'Remove '}${esc(names[i]||'hidden player')}</button>`).join('')}</div>`:''}<div class="msg" role="alert">${esc(S.gm||'')}</div></div>`;
+}
+async function showGroups(){
+  let bad='';try{await loadGroups()}catch(e){if(e.status!==403)bad=e.message}
+  if(S.screen!=='leaderboard'||S.gp||!acct())return;
+  if(S.g&&mine_g&&!gOf(S.g)){S.g='';return render()}
+  const b=document.getElementById('gl'),p=document.getElementById('gc');if(b)b.innerHTML=gBar();if(p)p.innerHTML=gPanel()||(bad&&S.g?`<p>${esc(bad)}</p>`:'');
+}
+function vGroupNew(){
+  return `<h2 class="ttl">Friend groups</h2><p style="font-size:19px;max-width:46ch">Your own leaderboard, with just the people you invite.</p><div class="g2">
+    <form id="gf" class="nf"><label for="gn">Start a group</label><div class="nr"><input type="text" id="gn" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Group name"><button class="go">Create</button></div><div class="msg" role="alert"></div></form>
+    <form id="gj" class="nf"><label for="gk">Join with a code</label><div class="nr"><input type="text" id="gk" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Like K7RMQ2"><button class="go">Join</button></div><div class="msg" role="alert"></div></form></div>
+    <p class="dim small">Anyone with the code can join and see the group's name, so don't use a real name or your school.</p><button class="ghost" data-act="gclose">Back to the leaderboard</button>`;
+}
+async function showInvite(){
+  const code=LS.get('ginv',''),put=t=>{const e=S.screen==='leaderboard'&&document.getElementById('gi');if(e)e.innerHTML=t},no=t=>`<button class="ghost" data-act="gno">${t}</button>`;
+  try{
+    let d;try{d=await hit(fsUrl('/groups/'+code),null,{headers:await gHead()})}catch(e){throw e.status===404?gErr('This group doesn\'t exist any more.'):e}
+    const g=gRead(d);if(g.u.includes(acct().uid)){localStorage.removeItem('outlier.ginv');if(S.screen!=='leaderboard')return;S={screen:'leaderboard',g:code};return render()}
+    put(`<p style="font-size:21px">Join <b class="gold">${esc(g.name)}</b>? It has ${g.u.length} ${g.u.length===1?'player':'players'}.</p><p class="dim">They'll see your pilot name, <b>${esc(pilotName())}</b>, and your scores.</p><div class="row"><button class="go xl" data-act="gyes">Join the group</button>${no('No thanks')}</div><div class="msg" role="alert"></div>`);
+  }catch(e){put(`<p>${esc(gSay(e))}</p>${no('See the leaderboard')}`)}
+}
+async function groupForm(f){
+  const box=f.querySelector('.msg'),i=f.querySelector('input'),b=f.querySelector('.go'),old=b.textContent;box.textContent='';if(S.busy)return;
+  let v=i.value.trim().replace(/\s+/g,' '),bad='';
+  if(f.id==='gj'){v=(/group-([a-z0-9]{6})/i.exec(v)?.[1]||v.replace(/[\s-]/g,'')).toUpperCase();if(!GCODE.test(v))bad='Codes are 6 letters and numbers.'}else bad=nameBad(v);
+  if(bad){box.textContent=bad;return i.focus()}
+  S.busy=1;b.disabled=true;b.textContent='One moment…';const at=S;
+  try{let code=v;if(f.id==='gf')code=await gCreate(v);else{if(!(await loadGroups()).some(g=>g.code===v))await gRoom();await gJoin(v)}
+    if(S!==at)return;S={screen:'leaderboard',g:code,tab:S.tab};render();say(f.id==='gf'?'Group created.':'You joined the group.')}
+  catch(e){at.busy=0;box.textContent=gSay(e);b.disabled=false;b.textContent=old}
+}
+async function groupAct(a,b){
+  const at=S,g=S.g&&gOf(S.g),home=x=>{S={screen:'leaderboard',tab:at.tab,...x};render()};
+  if(a==='gnew')return home({gp:'new',g:S.g});
+  if(a==='gclose')return home({g:S.g});
+  if(a==='gno'){localStorage.removeItem('outlier.ginv');return home()}
+  if(a==='gsend'&&g)return shareLink(b,`Join my Outlier group "${g.name}" and see who ranks higher.`,CLOUD.site+'#group-'+g.code,'gurl');
+  const again=()=>{const p=document.getElementById('gc');if(p)p.innerHTML=gPanel()};
+  if(a==='grem'){S.gr=S.gr?0:1;S.gs='';again();return document.querySelector('[data-act=grem]')?.focus()}
+  if(S.busy)return;
+  const step=a==='gdel'?'del':a==='gleave'?'leave':a==='gkick'?b.dataset.gk:'';
+  if(step&&S.gs!==step){S.gs=step;again();return document.querySelector(a==='gkick'?`[data-gk="${CSS.escape(step)}"]`:`[data-act=${a}]`)?.focus()}
+  S.busy=1;b.disabled=true;const uid=acct().uid;
+  try{
+    if(a==='gyes'){const code=LS.get('ginv','');await gRoom();await gJoin(code);localStorage.removeItem('outlier.ginv');if(S===at){home({g:code});say('You joined the group.')}return}
+    if(a==='gdel')await gDelete(g.code);
+    if(a==='gleave')await gChange(g.code,x=>x.u.includes(uid)?{u:x.u.filter(i=>i!==uid)}:null);
+    if(a==='gkick')await gChange(g.code,x=>x.u.includes(step)?{u:x.u.filter(i=>i!==step),out:[...x.out,step]}:null);
+    if(S===at)home(a==='gkick'?{g:g.code}:{});say(a==='gkick'?'Player removed.':a==='gdel'?'Group deleted.':'You left the group.');
+  }catch(e){at.busy=0;at.gs='';at.gm=gSay(e);if(S!==at)return;if(a==='gyes'){b.disabled=false;const m=document.querySelector('#gi .msg');if(m)m.textContent=at.gm}else again()}
+}
 // ---------- friend challenges: the whole challenge travels in the link, so no account or server is needed ----------
 // #vs-<base64url of {n:name, d:day | q:question ids, a:[answer or ""]}>. Scores are worked out again from the
 // answers when the link is opened, and answers must be on our chart, so a link can't carry made-up text or points.
@@ -1451,11 +1577,13 @@ function vsBoard(v){
   return `<div class="vs"><h3>${d>0?`You beat ${esc(v.name)} by ${d} AU`:d<0?`${esc(cap(v.name))} won by ${-d} AU`:`You tied with ${esc(v.name)}`}</h3>
     <table><thead><tr><th scope="col"><span class="sr-only">Question</span></th><th scope="col">You <b>${me}</b></th><th scope="col">${esc(cap(v.name))} <b>${v.score}</b></th></tr></thead><tbody>${S.ids.map((id,k)=>{const a=S.answers[k],b=v.answers[k];return `<tr><th scope="row">${esc(PROMPTS[id].q.replace(/^Name (an? |the )?/,''))}</th><td class="${a.pts>b.pts?'win':''}">${cell(a)}</td><td class="${b.pts>a.pts?'win':''}">${cell(b)}</td></tr>`}).join('')}</tbody></table></div>`;
 }
-async function sendVs(b){
-  const url=vsLink(),text=`I scored ${total()} AU on Outlier. Can you beat me?`,old=b.textContent;
+const sendVs=b=>shareLink(b,`I scored ${total()} AU on Outlier. Can you beat me?`,vsLink(),'vsurl');
+// phone: the share menu. Computer: copy. If neither works, the link shows in a box.
+async function shareLink(b,text,url,box){
+  const old=b.textContent;
   if(!finePointer()&&navigator.share&&!window.claude){try{await navigator.share({text,url});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text+' '+url);b.textContent='Link copied';say('Link copied. Paste it to a friend.');setTimeout(()=>{if(b.isConnected)b.textContent=old},2500)}
-  catch{const f=document.getElementById('vsurl');f.hidden=false;f.value=url;f.focus();f.select();say('Copy the link in the box.')}
+  catch{const f=document.getElementById(box);f.hidden=false;f.value=url;f.focus();f.select();say('Copy the link in the box.')}
 }
 // ---------- "this should count": rejected answers go to the game's owner to look at ----------
 // Kept in this browser until they can be sent, which needs an account. asks/{uid}_{question}_{0-3} in firestore.rules.
@@ -1725,13 +1853,15 @@ function render(keepInput){
   window.claude?.hot?.snapshot?.(()=>S);
 }
 
-app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='af')return acctSubmit(e.target);if(e.target.id==='nf')return saveName(e.target);const v=document.getElementById('ans').value;if(!v.trim()){S.msg='Type an answer first.';render(true);return say(S.msg)}if(S.screen==='party')partySubmit(v);else submit(v)});
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='af')return acctSubmit(e.target);if(e.target.id==='nf')return saveName(e.target);if(e.target.id==='gf'||e.target.id==='gj')return groupForm(e.target);const v=document.getElementById('ans').value;if(!v.trim()){S.msg='Type an answer first.';render(true);return say(S.msg)}if(S.screen==='party')partySubmit(v);else submit(v)});
 document.addEventListener('click',e=>{
   if(soundOn&&!actx){try{actx=new AudioContext()}catch{}}
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tab){S.tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b));return showBoard()}
   if(b.dataset.go){const g=b.dataset.go;if(g==='daily')return startRun('daily',today());if(g==='unlimited')return startRun('unlimited');S={screen:g};if(g==='party')S.ph='setup';return render()}
   if(b.dataset.pick){const [c,i]=b.dataset.pick.split(':');S.pick=[c,i];S.got='';if(hasItem(c,i))wear(c,i);render();document.querySelector(`[data-pick="${b.dataset.pick}"]`)?.focus({preventScroll:true});return}
+  if(b.dataset.g!=null){S={screen:'leaderboard',tab:S.tab,g:b.dataset.g};render();return document.querySelector(`[data-g="${b.dataset.g}"]`)?.focus({preventScroll:true})}
+  if(b.dataset.gk)return groupAct('gkick',b);
   if(b.dataset.ask!=null)return askFor(+b.dataset.ask);
   if(b.dataset.pack)return startPack(b.dataset.pack);
   if(b.dataset.pdel!=null){S.names.splice(+b.dataset.pdel,1);return render()}
@@ -1739,6 +1869,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.day)return startRun(b.dataset.day===today()?'daily':'archive',b.dataset.day);
   const a=b.dataset.act;
   if(a==='buy')buy();
+  else if(/^g(new|close|yes|no|send|leave|del|rem)$/.test(a||''))groupAct(a,b);
   else if(a==='vsgo')startVs();
   else if(a==='vssend')sendVs(b);
   else if(a==='rcopy'||a==='rclear')reviewAct(a,b);
@@ -1836,13 +1967,14 @@ function sizeSpace(){const P=innerWidth>720?4:3;sW=Math.ceil(innerWidth/P);sH=Ma
 addEventListener('resize',sizeSpace);sizeSpace();requestAnimationFrame(flySpace);
 
 // ---------- boot ----------
-// links: #daily #unlimited #archive #packs #gems #hangar #account #leaderboard #supernova #how #pack-<id> #vs-<challenge> #review (owner only)
+// links: #daily #unlimited #archive #packs #gems #hangar #account #leaderboard #supernova #how #pack-<id> #vs-<challenge> #group-<code> #review (owner only)
 function route(){
   const h=location.hash.slice(1);if(!h)return false;
   if(h==='daily'){startRun('daily',today());return true}
   if(h==='unlimited'){startRun('unlimited');return true}
   if(h==='supernova'){S={screen:'party',ph:'setup'};render();return true}
   if(['archive','packs','how','home','gems','hangar','account','leaderboard','review'].includes(h)){S={screen:h};render();return true}
+  if(h.startsWith('group-')){const c=h.slice(6).toUpperCase();if(GCODE.test(c))LS.set('ginv',c);S={screen:'leaderboard'};render();return true}
   if(h.startsWith('vs-')){openVs(h.slice(3));return true}
   if(h.startsWith('pack-')&&PACKS.some(p=>p.id===h.slice(5))){startPack(h.slice(5));return true}
   return false;
