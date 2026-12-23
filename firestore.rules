@@ -17,11 +17,12 @@ service cloud.firestore {
       function mine() { return request.auth != null && request.auth.uid == uid; }
       function flight() { return (request.time.toMillis() - 1796083200000) / 86400000 + 1; }
       function good(d) {
-        return d.keys().hasOnly(['name', 'ship', 'day', 'total', 'gems', 'at'])
+        return d.keys().hasOnly(['name', 'ship', 'day', 'week', 'total', 'gems', 'at'])
           && d.keys().hasAll(['name', 'ship', 'day', 'total', 'gems', 'at'])
           && d.name is string && d.name.matches('[A-Za-z0-9][A-Za-z0-9 _.-]{1,14}[A-Za-z0-9]')
-          && d.ship in ['beam', 'rope', 'candy', 'chain', 'vine', 'laser']
+          && d.ship is string && d.ship.matches('[a-z]{2,12}')
           && d.day is int && d.day >= 0 && d.day / 1000 <= flight() + 1 && d.day % 1000 <= 700
+          && (!('week' in d) || (d.week is int && d.week >= 0 && d.week / 10000 <= (flight() + 1) / 7 && d.week % 10000 <= 4900 && d.week % 10000 <= d.total))
           && d.total is int && d.total >= d.day % 1000 && d.total <= 700 * (flight() + 1)
           && d.gems is int && d.gems >= 0 && d.gems <= 400
           && d.at is int;
@@ -68,6 +69,21 @@ service cloud.firestore {
         && now().by == me() && now().u == [me()] && now().out == [] && now().at is int;
       allow update: if request.auth != null && (join() || leave() || remove());
       allow delete: if request.auth != null && me() == was().by;
+      // Games in a group. Members can start one and send in their own answers once.
+      match /games/{id} {
+        function group() { return get(/databases/$(database)/documents/groups/$(code)).data; }
+        function member() { return request.auth != null && me() in group().u; }
+        allow read: if member();
+        allow create: if member() && id.matches('[A-Z0-9]{10}')
+          && now().keys().hasOnly(['by', 'p', 'q', 'at', 'r']) && now().keys().hasAll(['by', 'p', 'q', 'at', 'r'])
+          && now().by == me() && now().p is string && now().p.size() <= 12
+          && now().q is list && now().q.size() == 7 && now().r is map && now().r.size() == 0
+          && now().at is int && now().at <= request.time.toMillis() + 86400000;
+        allow update: if member() && only(['r']) && !(me() in was().r)
+          && now().r.diff(was().r).affectedKeys().hasOnly([me()])
+          && now().r[me()] is string && now().r[me()].size() <= 400;
+        allow delete: if member() && (me() == was().by || me() == group().by);
+      }
     }
   }
 }
