@@ -457,6 +457,22 @@ pre{font:500 18px/1.45 "Px",ui-monospace,monospace}
 .fx .fxup{display:block;margin-top:10px;font-size:20px;color:#fff;text-shadow:2px 2px 0 #000;animation:pop .4s calc(var(--d) + .5s) both}.fx .fxup b{color:var(--gold);font-weight:600}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;}}
 
+/* ---------- the climb behind the questions ---------- */
+#world{position:fixed;inset:0;z-index:-1;width:100%;height:100%;display:none;image-rendering:pixelated}
+.flying #world{display:block}.flying #space,.flying #neb{visibility:hidden}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;max-width:860px;margin:0 auto;color:#c3cbee;font-size:18px;line-height:1.25}
+.hud>div,.deck{background:#0a0e24f0;--b:#333d86;margin:4px;box-shadow:0 -4px 0 var(--b),0 4px 0 var(--b),-4px 0 0 var(--b),4px 0 0 var(--b)}
+.hud>div{padding:8px 14px;min-width:0}.hud .hb{justify-self:start;min-width:150px}.hud .hb.r{justify-self:end;text-align:right}
+.hud .hb b{display:block;font-family:var(--disp);font-weight:400;font-size:15px;color:#fff;margin-top:4px;white-space:nowrap}.hud .hb:not(.r) b{color:var(--gold)}
+.hud .hm{text-align:center}.hud .hm small{display:block;font-size:16px}.hud .prog{margin:0;height:28px}
+.deck{max-width:760px;margin:clamp(18px,9vh,90px) auto 0;padding:26px 28px 28px;text-align:center;position:relative}
+.deck .prompt{margin:0 auto 24px}.deck.play,.deck.reveal{padding-top:26px;padding-bottom:28px}.deck .msg:empty{display:none}.deck .msg,.play .msg{margin-bottom:0}
+@media(max-width:720px){.hud{grid-template-columns:1fr 1fr;gap:10px}.hud .hm{grid-column:1/-1;grid-row:2;justify-self:center}.hud>div{padding:6px 12px}.hud .hb{min-width:0}.hud .hb b{font-size:12px}.deck{margin-top:22px;padding:18px 12px 20px}.deck.play,.deck.reveal{padding-top:18px;padding-bottom:20px}}
+@media(max-width:380px){.hud{font-size:16px}.hud .hb b{font-size:11px}}
+.flying #logo{background:#0a0e24f0;padding:2px 14px 2px 8px;min-height:44px}
+@media(max-width:720px){.hud>div,.deck{background:#0a0e24}}
+@media(max-height:820px){.deck{margin-top:18px}.deck .pl{display:none}.deck.reveal{padding-top:16px;padding-bottom:18px}.reveal .got{margin-top:10px}.reveal .row{margin-top:14px}}
+@media(max-width:380px){.hud .hm small{display:none}.hud{gap:6px}.deck{margin-top:12px}.deck.reveal{padding-top:10px;padding-bottom:12px}.deck.reveal .q{margin-bottom:0}.deck.reveal .row{margin-top:8px}}
 /* ---------- side menu and home ---------- */
 header{display:flex;align-items:center;gap:18px;padding:16px 16px 6px}
 header h1{font-size:17px;min-width:0}header h1[hidden]{display:none}
@@ -488,7 +504,7 @@ header h1{font-size:17px;min-width:0}header h1[hidden]{display:none}
 </style>
 </head>
 <body>
-<canvas id="neb" aria-hidden="true"></canvas><canvas id="space" aria-hidden="true"></canvas>
+<canvas id="neb" aria-hidden="true"></canvas><canvas id="space" aria-hidden="true"></canvas><canvas id="world" aria-hidden="true"></canvas>
 <header>
   <button id="menuBtn" data-act="menu" aria-haspopup="dialog"><i aria-hidden="true"></i>Menu</button>
   <h1><button id="logo" data-go="home" aria-label="Outlier, home"><img class="px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAAaCAYAAABRqrc5AAABTklEQVR42rWVsU+DQBTGPwgLuTJ0grgZuY1VB5e6me4mDGzaof+D/4KrSYfGjaGJu2tNnJzZoBrTpCmTQ73ghoN5FOTKSZVvOTje/fge790BKGQzN1fF6CrA+uxACdIbAcNDAIAKpOMfpKtckJ6O+zvddONE5oIUeqbUjSELdh5eWzmRQtYfMQBgI7ZzL4sEy+UbRv64OR2buXmcxo1vnc4mtZSMXcFOj0sBv07H6XEc3T7X5kf+iRTUWOK7i35l3KtjL+/fK2Pr6vz5mxBIVuLO2t74efhY/qB4aJUCmchgZp+VnkpFohUQOnyc+Qqb2SMshlrHikWCjNLxxwg9E0H0DdIJsI9oQ3Z3KJG4zWH5A3Cbt4OoFsh2cVEdZ75CKhLNZm4ua7Tz02FxnYpECyI3Dz1z64QAFAAAV9c3FQjdl+OCKAMAaG1/WAQp6wuBcou8TWVdQwAAAABJRU5ErkJggg==" width="26" height="39" style="object-fit:contain" alt="">Outlier</button></h1>
@@ -1042,6 +1058,65 @@ const UP=.065;
 const placeName=t=>(/belt|cloud/.test(t)?'the ':'')+t.replace('The','the');
 const AIR=[[0,[255,150,84]],[.28,[226,88,104]],[.62,[134,58,140]],[1.1,[58,46,130]],[1.8,[26,28,88]],[2.7,[12,14,48]],[4,[6,7,24]],[7.8,[14,18,44]],[12.4,[62,20,26]],[16.9,[34,26,30]],[21.5,[74,42,20]],[26,[58,44,14]],[30,[10,58,62]],[34,[14,32,92]],[37.7,[34,16,70]],[41,[10,12,40]],[43.6,[88,20,74]],[99,[104,50,16]]];
 const airAt=z=>{let i=1;while(AIR[i][0]<z)i++;const [a,A]=AIR[i-1],[b,B]=AIR[i],q=Math.max(0,Math.min(1,(z-a)/(b-a)));return A.map((v,j)=>v+(B[j]-v)*q)};
+// ---------- the climb: one sky for the whole flight, shared by the questions and the launches ----------
+// everything is drawn from the height z, so the two always line up
+const geo=(W,H)=>{const s=H>150?2:1,rw=17*s,rh=26*s,pad=H-Math.round(H*.13);return {W,H,s,rw,rh,pad,cx:Math.round(W/2),y0:pad-rh/2,y1:Math.max(rh/2+6,Math.round(H*.33))}};
+const liftY=(G,z)=>{const l=Math.max(0,Math.min(1,z/(G.H*.75)));return G.y0+(G.y1-G.y0)*(l*l*(3-2*l))};
+let skyOff=0,propC=null;
+function props(W,H){
+  const key=[W,H,S.ids[0],S.packId].join();if(propC?.key===key)return propC;
+  const R0=rng((S.ids[0]||0)*7+3),cold=snowy()||S.packId==='holiday';
+  return propC={key,cold,stars:Array.from({length:Math.round(W*H/260)},()=>({x:R0()*W,y:R0()*H,z:.25+R0()*.75,c:R0()<.12?'#ffd977':R0()<.2?'#9fd0ff':'#ffffff'})),
+    clouds:Array.from({length:9},(_,i)=>({x:R0()*W*1.2,z:(.42+i*.13)*H,w:14+R0()*26,v:(R0()-.5)*5})),
+    flakes:cold?Array.from({length:Math.round(W/3)},()=>[R0()*W,R0()*H,8+R0()*16,R0()<.3?2:1]):[]};
+}
+const hill=(x,q)=>Math.round(8+q*5+Math.sin(x*.045+q*9)*5+Math.sin(x*.11+q*4)*2.5);
+// g: small canvas. ry: screen row of the rocket. v: speed, for streaking stars. tint: star colours. mid: drawn behind the stars
+function scene(g,G,z,ry,{v=0,tint,mid}={}){
+  const {W,H,rw,rh,cx}=G,p=props(W,H),T=still()?0:performance.now()/1000,Y=a=>ry+rh/2+z-a,mod=(a,b)=>((a%b)+b)%b,own=look().sky!=='deep';
+  // air: sunset at the pad, black up top. A sky from the hangar shows through once you're out of the air
+  if(own)g.drawImage(neb,0,0,W,H);
+  for(let y=0;y<H;y++){const h=Math.max(0,(Y(0)-y)/H),c=airAt(h);if(own)g.globalAlpha=1-Math.max(0,Math.min(1,(h-1.6)/2.2))*.8;g.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;g.fillRect(0,y,W,1)}g.globalAlpha=1;
+  mid?.();
+  const sa=Math.max(0,Math.min(1,(z/H-.35)/1.1));
+  p.stars.forEach(o=>{const y=mod(o.y+(z+skyOff)*o.z*.5,H+6),l=Math.min(H*.3,Math.max(1,v*o.z*.03));g.globalAlpha=Math.min(1,(sa+Math.max(0,.4-y/H)*.6)*o.z);g.fillStyle=tint?tint[o.x*7%3|0]:o.c;g.fillRect(o.x|0,(y-l)|0,1,Math.ceil(l))});g.globalAlpha=1;
+  p.clouds.forEach(o=>{const y=Y(o.z)|0,w=o.w|0,x=(mod(o.x+o.v*T,W+60)-45)|0;if(y<-12||y>H+12)return;g.fillStyle='#f3b7b0';g.fillRect(x,y,w,4);g.fillStyle='#ffe3d6';g.fillRect(x+3,y-3,w*.55,4);g.fillRect(x+w*.35,y-5,w*.34,5);g.fillRect(x+1,y-1,w-3,3)});
+  // the ruler: a tick for every AU, a number every 10, and a line with a name for every place
+  const u=UP*H,lo=Math.max(0,Math.floor((z-H)/u)),hi=Math.min(700,Math.ceil((z+H)/u)),rx=W-3;
+  g.font='8px PxBig,monospace';g.textBaseline='bottom';g.textAlign='right';
+  g.fillStyle='#ffffff70';const y0=Math.min(H,Y(0))|0,yt=Math.max(0,Y(700*u))|0;g.fillRect(rx,yt,1,y0-yt);
+  for(let n=lo;n<=hi;n++){const y=Y(n*u)|0,at=z>=n*u-1;if(!n||y<-2||y>H+12)continue;const w=n%10?n%5?2:4:7;g.fillStyle=at?'#ffffffd0':'#ffffff70';g.fillRect(rx-w,y,w,1);if(n%10===0&&!TIERS.some(x=>x[0]===n))g.fillText(n,rx-4,y-1)}
+  TIERS.forEach(([m,nm])=>{const y=Y(m*u)|0;if(!m||y<-2||y>H+12)return;g.fillStyle=z>=m*u-1?'#ffc861':'#ffffffa0';for(let x=0;x<W-10;x+=6)if(Math.abs(x-cx)>rw*.8)g.fillRect(x,y,3,1);g.fillText(nm,rx-4,y-2)});
+  {const y=Y(z)|0;g.fillStyle='#ff7a45';for(let i=0;i<5;i++)g.fillRect(rx-1+i-2,y-i,1,i*2+1);g.fillText('You',rx-4,y+11)}
+  g.textAlign='left';
+  // ground, tower and pad
+  const gy=Y(0)|0;if(gy<H+40){for(let x=0;x<W;x++){g.fillStyle='#7a2f5e';const h=hill(x,1.6);g.fillRect(x,gy-h,1,h+H);if(p.cold){g.fillStyle='#dfe6ff';g.fillRect(x,gy-h,1,3)}g.fillStyle='#3d1846';const h2=hill(x+40,0)-6;g.fillRect(x,gy-h2,1,h2+H);if(p.cold){g.fillStyle='#ffffff';g.fillRect(x,gy-h2,1,2)}}
+    g.fillStyle=p.cold?'#c9d3f2':'#150a24';g.fillRect(0,gy+3,W,H);g.fillStyle='#5a5480';g.fillRect(cx-rw,gy,rw*2,3);g.fillStyle='#8d86b8';g.fillRect(cx-rw,gy,rw*2,1);
+    const tx=cx+rw*.5+7|0;g.fillStyle='#c23a4a';for(let y=0;y<rh+8;y+=6){g.fillRect(tx,gy-y-6,1,6);g.fillRect(tx+6,gy-y-6,1,6);g.fillRect(tx,gy-y-6,7,1);for(let i=0;i<6;i++)g.fillRect(tx+i,gy-y-i,1,1)}}
+  if(p.cold&&z<H*1.5){g.fillStyle='#ffffff';g.globalAlpha=Math.min(1,(H*1.5-z)/(H*.6));p.flakes.forEach(([x,y,f,w])=>g.fillRect(mod(x+Math.sin(T*1.4+y)*4,W)|0,mod(y+T*f+z,H)|0,w,w));g.globalAlpha=1}
+}
+// limit the colours, with a dither, so every gradient turns into pixels
+function crunch(g,W,H){const Q=g.getImageData(0,0,W,H),b=Q.data;for(let i=0,n=0;i<b.length;i+=4,n++){const h=BAY[((n/W|0)&3)*4+(n%W&3)]*26;b[i]=Math.round((b[i]+h)/26)*26;b[i+1]=Math.round((b[i+1]+h)/26)*26;b[i+2]=Math.round((b[i+2]+h)/26)*26}g.putImageData(Q,0,0)}
+// the sky behind the questions. wz is the height on show, in screens; it glides to where your points put you
+const neb=document.getElementById("neb"),wcv=document.getElementById('world'),wg=wcv.getContext('2d',{willReadFrequently:true});
+let wzFor=null,wz=null,wraf=0,wlast=0,fxZ=null;
+function showWorld(){
+  const on=S.screen==='play';document.documentElement.classList.toggle('flying',on);
+  if(fxZ!=null&&!(on&&S.reveal))hideFx();  // left the flight mid-launch
+  if(!on){wz=null;cancelAnimationFrame(wraf);wraf=0;return}
+  if(wz==null||wzFor!==S.ids){wzFor=S.ids;wz=scaled(total())*UP;skyOff=0}
+  wlast=0;if(!wraf)wraf=requestAnimationFrame(worldFrame);
+}
+function worldFrame(now){
+  wraf=requestAnimationFrame(worldFrame);
+  const to=scaled(total())*UP,far=Math.abs(to-wz)>.002;
+  if(document.hidden||document.getElementById('fx').classList.contains('show')||(wlast&&(still()?!far:now-wlast<(far?20:90))))return;
+  const dt=wlast?Math.min(.1,(now-wlast)/1000):0;wlast=now;const was=wz;
+  if(still())wz=to;else if(far)wz+=(to-wz)*(1-Math.exp(-dt*2.6));else wz=to;
+  const P=innerWidth>720?4:3,W=Math.ceil(innerWidth/P),H=Math.ceil(innerHeight/P);if(wcv.width!==W||wcv.height!==H){wcv.width=W;wcv.height=H}
+  const G=geo(W,H);scene(wg,G,wz*H,liftY(G,wz*H),{v:dt?Math.abs(wz-was)*H/dt:0});crunch(wg,W,H);
+  const e=document.querySelector('[data-h]');if(e){const n=String(Math.round(wz/UP));if(e.textContent!==n)e.textContent=n}
+}
 const rocketImg={};
 const picOf=k=>{if(!rocketImg[k]){rocketImg[k]=new Image();rocketImg[k].src=src(k)}return rocketImg[k]};
 function playFx(a){
@@ -1052,7 +1127,7 @@ function playFx(a){
   const letters=[...name].map((c,i)=>`<i style="--i:${i}">${c===' '?'&nbsp;':esc(c)}</i>`).join('');
   const d=(land+(k<0?500:60))+'ms',P0=innerWidth>720?4:3;
   // small canvas: one canvas pixel is P0 screen pixels
-  const W=Math.ceil(innerWidth/P0),H=Math.ceil(innerHeight/P0),s=H>150?2:1,rw=17*s,rh=26*s,pad=H-Math.round(H*.13),y0=pad-rh/2,y1=Math.max(rh/2+6,Math.round(H*.33));
+  const W=Math.ceil(innerWidth/P0),H=Math.ceil(innerHeight/P0),G=geo(W,H),{s,rw,rh,pad,cx,y1}=G;
   fx.innerHTML=`<canvas></canvas><div class="fxw"><div class="fxx" style="top:${k<0?'30%':(y1+rh/2+15*s)*P0+'px'};--d:${d}">
       <h2 class="fxt ${k>=0?'t'+k:''}" style="--d:${d};${k<0?'color:#fff':''}">${letters}</h2>
       ${k===4?`<span class="fxsub">everyone's go-to deep cut</span>`:''}
@@ -1063,13 +1138,9 @@ function playFx(a){
   fx.className='fx show'+(k<0?' glitch':'');
   const cv=fx.querySelector('canvas'),wrap=fx.querySelector('.fxw'),au=fx.querySelector('[data-au]');
   cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;
-  const ship=picOf('r-'+skin()),rock=picOf('classic4_32'),C=exhaust(),cx=Math.round(W/2),R0=rng((S.ids[0]||0)*7+3);
+  const ship=picOf('r-'+skin()),rock=picOf('classic4_32'),C=exhaust();
   const z0=was*UP*H,top=a.pts*(now-was)/(a.pts||1)*UP*H,far=k===3,aloft=was>0,puffY=aloft?y1+rh/2:pad-1;
-  const stars=Array.from({length:Math.round(W*H/260)},()=>({x:R0()*W,y:R0()*H,z:.25+R0()*.75,c:R0()<.12?'#ffd977':R0()<.2?'#9fd0ff':'#ffffff'}));
-  const clouds=Array.from({length:9},(_,i)=>({x:R0()*W*1.2-W*.1,z:(.42+i*.13)*H,w:14+R0()*26,v:(R0()-.5)*5}));
-  const cold=snowy()||S.packId==='holiday',flakes=cold?Array.from({length:Math.round(W/3)},()=>[R0()*W,R0()*H,8+R0()*16,R0()<.3?2:1]):[];
-  const hill=(x,q)=>Math.round(8+q*5+Math.sin(x*.045+q*9)*5+Math.sin(x*.11+q*4)*2.5);
-  const P=[],R=[],cracks=[],ev=[];let flash=0,shake=0,t0=performance.now(),last=t0,cam=z0,done=0;
+  const P=[],R=[],cracks=[],ev=[];let flash=0,shake=0,t0=performance.now(),last=t0,cam=z0;fxZ=was*UP;
   const at=(ms,f)=>ev.push([ms,f]);
   const puff=(x,y,n,cols,sp,o={})=>{for(let i=0;i<n;i++){const an=o.dir!=null?o.dir+rnd(-.5,.5)*(o.arc??1):Math.random()*Math.PI*2,v=rnd(.25,1)*sp;P.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,life:0,max:rnd(.5,1.1)*(o.life||1),s:Math.random()<.4?1:o.size||2,c:cols[i%cols.length],gr:o.gr||0,dr:o.dr??1.5,star:o.star})}};
   const ring=(c,sp)=>R.push({c,sp,r:rw*.7,life:0});
@@ -1094,30 +1165,13 @@ function playFx(a){
     while(ev.length&&ev[0][0]<=t)ev.shift()[1]();
     // height flown: slow lift-off, then a long pull. Past the top it drifts, or sinks once the tank is dry
     const p=k<0?0:Math.max(0,Math.min(1,(t-WARM)/(land-WARM))),q=p*p*(3-2*p),over=Math.max(0,t-land)/1000;
-    const z=k<0?(aloft?z0:H*4):z0+top*q+(k===0?-Math.min(9,over*over*7):k===4?-Math.min(16,over*over*10):Math.min(16,over*7));
-    const lift=Math.min(1,z/(H*.75)),ry=k<0?y0:y0+(y1-y0)*(lift*lift*(3-2*lift))+(over&&k!==0&&k!==4?Math.sin(t/240)*1.4:0);
+    const z=k<0?z0:z0+top*q+(k===0?-Math.min(9,over*over*7):k===4?-Math.min(16,over*over*10):Math.min(16,over*7));
+    const ry=liftY(G,z)+(k>=0&&over&&k!==0&&k!==4?Math.sin(t/240)*1.4:0);
     const rush=far&&over?H*.55:0,v=dt&&k>=0?(z-cam)/dt+rush:0,move=k<0?0:z-cam+rush*dt;
     // a ring for every place passed on the way
     if(k>=0)TIERS.forEach(([m])=>{const h=m*UP*H;if(m&&cam<h&&z>=h){ring('#ffc861',110);puff(cx,ry,14,['#ffc861','#fff4c2'],60)}});
-    cam=z;
-    const Y=a=>ry+rh/2+z-a;  // screen row of a height above the pad
-    // air: sunset at the pad, black up top, with an ordered dither between the steps
-    for(let y=0;y<H;y+=1){const c=airAt(Math.max(0,(Y(0)-y)/H));g.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;g.fillRect(0,y,W,1)}
-    if(far&&t>land-100){const n=14,L=W+H,al=Math.min(1,(t-land+100)/400);g.fillStyle=`rgba(255,176,60,${.28*al})`;for(let i=0;i<n;i++){const an=t/2600+i*Math.PI*2/n;g.beginPath();g.moveTo(cx,ry);g.lineTo(cx+Math.cos(an-.11)*L,ry+Math.sin(an-.11)*L);g.lineTo(cx+Math.cos(an+.11)*L,ry+Math.sin(an+.11)*L);g.fill()}}
-    // stars fade in with height and stretch with speed
-    const sa=Math.max(0,Math.min(1,(z/H-.35)/1.1));
-    stars.forEach(o=>{o.y+=move*o.z*.5;if(o.y>H){o.y-=H+6;o.x=Math.random()*W}const l=Math.min(H*.3,Math.max(1,v*o.z*.03));g.globalAlpha=Math.min(1,(sa+Math.max(0,.4-o.y/H)*.6)*o.z);g.fillStyle=far&&v>H?['#fff4c2','#ffd977','#ffffff'][o.x*7%3|0]:k===2&&v>H*.8?['#e0d0ff','#c9a7ff','#ffffff'][o.x*7%3|0]:o.c;g.fillRect(o.x|0,(o.y-l)|0,1,Math.ceil(l))});g.globalAlpha=1;
-    // clouds
-    clouds.forEach(o=>{const y=Y(o.z)|0,x=(o.x+o.v*t/1000)|0,w=o.w|0;if(y<-12||y>H+12)return;g.fillStyle='#f3b7b0';g.fillRect(x,y,w,4);g.fillStyle='#ffe3d6';g.fillRect(x+3,y-3,w*.55,4);g.fillRect(x+w*.35,y-5,w*.34,5);g.fillRect(x+1,y-1,w-3,3)});
-    // height marks: a tick every 10 AU, and a line with a name for every place
-    if(k>=0){g.font='8px PxBig,monospace';g.textBaseline='bottom';const u=UP*H,lo=Math.max(1,Math.floor((z-H)/u/10)),hi=Math.ceil((z+H)/u/10);
-      for(let n=lo;n<=hi&&n<=70;n++){const y=Y(n*10*u)|0;if(y<-2||y>H+12||TIERS.some(x=>x[0]===n*10))continue;g.fillStyle=z>=n*10*u-1?'#ffffffb0':'#ffffff50';g.fillRect(0,y,8,1);g.fillRect(W-8,y,8,1);g.fillText(n*10,4,y-1)}
-      TIERS.forEach(([m,nm])=>{const y=Y(m*u)|0;if(!m||y<-2||y>H+12)return;g.fillStyle=z>=m*u-1?'#ffc861':'#ffffffa0';for(let x=0;x<W;x+=6)if(Math.abs(x-cx)>rw*.8)g.fillRect(x,y,3,1);g.fillText(nm,4,y-2)})}
-    // ground, tower and pad
-    const gy=Y(0)|0;if(gy<H+40){for(let x=0;x<W;x++){g.fillStyle='#7a2f5e';const h=hill(x,1.6);g.fillRect(x,gy-h,1,h+H);if(cold){g.fillStyle='#dfe6ff';g.fillRect(x,gy-h,1,3)}g.fillStyle='#3d1846';const h2=hill(x+40,0)-6;g.fillRect(x,gy-h2,1,h2+H);if(cold){g.fillStyle='#ffffff';g.fillRect(x,gy-h2,1,2)}}
-      g.fillStyle=cold?'#c9d3f2':'#150a24';g.fillRect(0,gy+3,W,H);g.fillStyle='#5a5480';g.fillRect(cx-rw,gy,rw*2,3);g.fillStyle='#8d86b8';g.fillRect(cx-rw,gy,rw*2,1);
-      const tx=cx+rw*.5+7|0;g.fillStyle='#c23a4a';for(let y=0;y<rh+8;y+=6){g.fillRect(tx,gy-y-6,1,6);g.fillRect(tx+6,gy-y-6,1,6);g.fillRect(tx,gy-y-6,7,1);plot(tx,gy-y,tx+6,gy-y-6)}}
-    if(cold&&z<H*1.5){g.fillStyle='#ffffff';g.globalAlpha=Math.min(1,(H*1.5-z)/(H*.6));flakes.forEach(([x,y,v,w])=>g.fillRect((x+Math.sin(t/700+y)*4+W)%W|0,(y+t*v/1000+z)%H|0,w,w));g.globalAlpha=1}
+    cam=z;fxZ=z/H;skyOff+=rush*dt;
+    scene(g,G,z,ry,{v,tint:far&&v>H?['#fff4c2','#ffd977','#ffffff']:k===2&&v>H*.8?['#e0d0ff','#c9a7ff','#ffffff']:null,mid:()=>{if(far&&t>land-100){const n=14,L=W+H,al=Math.min(1,(t-land+100)/400);g.fillStyle=`rgba(255,176,60,${.28*al})`;for(let i=0;i<n;i++){const an=t/2600+i*Math.PI*2/n;g.beginPath();g.moveTo(cx,ry);g.lineTo(cx+Math.cos(an-.11)*L,ry+Math.sin(an-.11)*L);g.lineTo(cx+Math.cos(an+.11)*L,ry+Math.sin(an+.11)*L);g.fill()}}}});
     // rings
     for(let i=R.length-1;i>=0;i--){const r=R[i];r.life+=dt;r.r+=r.sp*dt;if(r.life>1){R.splice(i,1);continue}g.globalAlpha=1-r.life;g.fillStyle=r.c;const n=Math.ceil(r.r*5);for(let j=0;j<n;j++){const an=j/n*Math.PI*2;g.fillRect(cx+Math.cos(an)*r.r|0,ry+Math.sin(an)*r.r|0,2,2)}}g.globalAlpha=1;
     // exhaust trail
@@ -1134,8 +1188,7 @@ function playFx(a){
     if(cracks.length){const m=Math.min(1,over/.18);g.fillStyle='#ebf0ff';cracks.forEach(c=>{const n=Math.max(1,Math.floor((c.length-1)*m));for(let j=0;j<n;j++)plot(c[j][0],c[j][1],c[j+1][0],c[j+1][1])})}
     if(k<0&&t<900){for(let i=0;i<9;i++){g.fillStyle=`rgba(${Math.random()<.5?'255,42,109':'5,217,232'},${rnd(.12,.3)})`;g.fillRect(0,Math.random()*H|0,W,rnd(1,5)|0)}}
     if(flash>0){g.fillStyle=`rgba(255,250,235,${flash})`;g.fillRect(0,0,W,H);flash=Math.max(0,flash-dt*2.8)}
-    // limit the colours, with a dither, so every gradient turns into pixels
-    {const Q=g.getImageData(0,0,W,H),b=Q.data;for(let i=0,n=0;i<b.length;i+=4,n++){const h=BAY[((n/W|0)&3)*4+(n%W&3)]*26;b[i]=Math.round((b[i]+h)/26)*26;b[i+1]=Math.round((b[i+1]+h)/26)*26;b[i+2]=Math.round((b[i+2]+h)/26)*26}g.putImageData(Q,0,0)}
+    crunch(g,W,H);
     if(shake>.3){const m=()=>Math.round(rnd(-shake,shake))*P0*.6;wrap.style.transform=cv.style.transform=`translate(${m()}px,${m()}px)`;shake*=Math.pow(.03,dt)}else if(shake){shake=0;wrap.style.transform=cv.style.transform=''}
     if(au&&t>land+150){const n=Math.round(a.pts*Math.min(1,(t-land-150)/450));if(au.textContent!=n)au.textContent=n}
     fxRaf=requestAnimationFrame(frame);
@@ -1162,7 +1215,7 @@ function sfx(k,land){
   }catch{}
 }
 document.getElementById('fx').addEventListener('keydown',e=>{if(e.key==='Tab')e.preventDefault()});
-function hideFx(){clearTimeout(fxT);cancelAnimationFrame(fxRaf);const fx=document.getElementById('fx');fx.className='fx';fx.innerHTML='';document.getElementById('nextBtn')?.focus({preventScroll:true})}
+function hideFx(){if(fxZ!=null&&wz!=null){wz=fxZ;wlast=0}fxZ=null;clearTimeout(fxT);cancelAnimationFrame(fxRaf);const fx=document.getElementById('fx');fx.className='fx';fx.innerHTML='';document.getElementById('nextBtn')?.focus({preventScroll:true})}
 document.getElementById('fx').addEventListener('click',hideFx);
 function next(){
   S.i++;S.reveal=null;S.tried=null;S.asked=null;S.deadline=dl();S.warned=0;S.wait=0;
@@ -1873,7 +1926,7 @@ function menuHtml(){
   <label class="tog"><input type="checkbox" id="relax" ${relaxed()?'checked':''}> Relaxed mode: no 15-second clock</label>`;
 }
 function chrome(){
-  menu.innerHTML=menuHtml();document.querySelector('header h1').hidden=S.screen==='home';document.querySelector('footer').hidden=S.screen==='home';
+  menu.innerHTML=menuHtml();document.querySelector('header h1').hidden=S.screen==='home';document.querySelector('footer').hidden=S.screen==='home'||S.screen==='play';
 }
 const openMenu=()=>{if(menu.open)return;menu.showModal();menu.scrollTop=0};
 // back to where the player was typing
@@ -1931,8 +1984,10 @@ const chip=k=>`<i class="chip t${k}"><b>${RARITY[k][1]}</b></i>`;
 function vPlay(){
   const p=cur();
   const prog=S.ids.map((_,k)=>{const a=S.answers[k];return a?`<i class="${a.rank<0?'x0':'c t'+rarityOf(a.pts)}"></i>`:`<i class="${k===S.i?'now':''}"></i>`}).join('');
-  const head=`<div class="run"><span>${runLabel()}</span><span>Prompt ${S.i+1} of ${S.ids.length} · <b>${total()} AU</b></span></div><div class="prog" aria-hidden="true">${prog}</div>`;
-  if(!S.reveal) return `<section class="card">${head}<div class="play">
+  const at=scaled(total()),stop=TIERS.find(x=>x[0]>at);
+  // the height counts up from where the sky is now
+  const head=`<div class="hud"><div class="hb"><span>Height</span><b aria-label="${total()} AU"><span data-h>${wz==null||S.ids.length!==DAY_SIZE?at:Math.round(wz/UP)}</span> AU</b></div><div class="hm"><div class="prog" aria-hidden="true">${prog}</div>Prompt ${S.i+1} of ${S.ids.length}<small>${runLabel()}</small></div><div class="hb r"><span>${stop?esc(stop[1]):'The top'}</span><b>${stop?`in ${stop[0]-at} AU`:'reached'}</b></div></div>`;
+  if(!S.reveal) return `<section class="card">${head}<div class="play deck">
     <h2 class="prompt">${esc(p.q)}</h2>
     <div class="dock">
     ${S.deadline||S.wait?`<div class="timer" id="timer" role="timer" aria-label="Time left"><b style="width:${S.wait?100:Math.max(0,(S.deadline-Date.now())/TIME*100)}%"></b></div>`:''}
@@ -1945,7 +2000,7 @@ function vPlay(){
   const n=p.ans.length;
   const mine=a.rank<0?-1:rarityOf(a.pts);
   const note=a.fixed?`<span class="ac">You typed “${esc(a.typed)}” ${arrow} autocorrected to <b>${esc(title(a.text))}</b></span>`:a.alias?`You said ${esc(title(a.typed))} <span class="ac">· counted as <b>${esc(title(a.text))}</b></span>`:'You said';
-  return `<section class="card">${head}<div class="reveal">
+  return `<section class="card">${head}<div class="reveal deck">
     <h2 class="q prompt">${esc(p.q)}</h2>
     ${mine>=0?`<span class="pl">${rocket(3,1)}</span>`:''}
     <div class="dim">${a.rank<0?'No answer counted':note}</div>
@@ -2071,8 +2126,8 @@ function render(keepInput){
   const v={home:vHome,play:vPlay,result:vResult,archive:vArchive,how:vHow,packs:vPacks,party:vParty,gems:vGems,hangar:vHangar,account:vAccount,leaderboard:vBoard,challenge:vChallenge,review:vReview,badges:vBadges,logbook:vLog}[S.screen]();
   const fresh=!keepInput&&S.screen==="play"&&!S.reveal,ns=S.screen+(S.i||0);
   const hu=S.packId?hueOf(S.packId):({party:18,gems:40,packs:262,archive:222,how:190,hangar:232,account:204,leaderboard:44,challenge:276,badges:40,logbook:222}[S.screen]??204),rs=document.documentElement.style;rs.setProperty("--h",hu);rs.setProperty("--h2",hu<110?hu-46:hu+42);applyLook();chrome();
-  app.classList.toggle("enter",fresh&&ns!==render.key);if(fresh&&ns!==render.key)boost=1;render.key=S.reveal?"r":ns;
-  app.innerHTML=v;
+  app.classList.toggle("enter",fresh&&ns!==render.key);if(S.screen==='result'&&render.last!=='result')boost=1;render.key=S.reveal?"r":ns;
+  app.innerHTML=v;showWorld();
   const navKey=S.screen==='play'||S.screen==='result'?(S.mode==='unlimited'?'unlimited':S.mode==='archive'?'archive':S.mode==='pack'?'packs':S.mode==='vs'?'':S.mode==='gg'?'leaderboard':'daily'):S.screen;
   menu.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===navKey?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   const inp=document.getElementById('ans');
@@ -2199,7 +2254,7 @@ function drawSpace(dt){
 }
 function flySpace(t){
   requestAnimationFrame(flySpace);
-  if(document.hidden||still()||document.getElementById('fx').classList.contains('show')||t-lastF<(boost>.02?26:60))return;
+  if(document.hidden||still()||S.screen==='play'||document.getElementById('fx').classList.contains('show')||t-lastF<(boost>.02?26:60))return;
   const dt=Math.min(.06,(t-lastF)/1000);lastF=t;drawSpace(dt);boost*=Math.pow(.03,dt);if(boost<.01)boost=0;
 }
 function sizeSpace(){const P=innerWidth>720?4:3;sW=Math.ceil(innerWidth/P);sH=Math.ceil(innerHeight/P);space.width=sW;space.height=sH;drawSpace(0);drawNeb()}
